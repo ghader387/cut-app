@@ -3,95 +3,137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>کات‌مستر | چیدمان MDF و جی‌کد CNC</title>
+<title>کات‌مستر | بهینه‌سازی برش ورق MDF و جی‌کد CNC</title>
 <style>
-:root{--bg:#f3f5f7;--card:#fff;--fg:#14202b;--mut:#5b6b78;--acc:#e8711c;--acc2:#1f7a5c;--line:#dfe4e8;--err:#c0392b}
-@media (prefers-color-scheme:dark){:root{--bg:#0f161c;--card:#17212a;--fg:#e8eef2;--mut:#9fb0bd;--line:#2a3742}}
-*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;font-size:14.5px;line-height:1.8;padding-bottom:env(safe-area-inset-bottom)}
-header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header h1{font-size:17px;margin:0}header h1 span{color:var(--acc)}header small{color:var(--mut)}
-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:46px;z-index:4}
-nav button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+:root{--bg:#eef1f4;--card:#fff;--fg:#14202b;--mut:#5b6b78;--acc:#e8711c;--acc2:#1f7a5c;--line:#dfe4e8;--err:#c0392b;--hd:#1d2a36}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161c;--card:#17212a;--fg:#e8eef2;--mut:#9fb0bd;--line:#2a3742;--hd:#0b1116}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;font-size:14.5px;line-height:1.8;overflow-x:hidden;padding-bottom:env(safe-area-inset-bottom)}
+header{background:var(--hd);color:#fff;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header h1 span{color:var(--acc)}header input{flex:1;min-width:140px;max-width:320px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:9px;padding:5px 9px;font:inherit}
+header input::placeholder{color:rgba(255,255,255,.55)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:4}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 13px;font:inherit;cursor:pointer}
 nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-main{max-width:1100px;margin:0 auto;padding:12px}
+main{max-width:1240px;margin:0 auto;padding:12px}
 section{display:none}section.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
-.card h2{font-size:15.5px;margin:0 0 8px;color:var(--acc)}
+.card h2{font-size:15.5px;margin:0 0 8px;color:var(--acc);display:flex;align-items:center;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mut)}
 input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-top:2px;min-width:0}
 input[type=checkbox]{width:18px;height:18px;margin:0}
 .chk{flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:13.5px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 3px;text-align:center}th{color:var(--mut);font-weight:500}
-td input,td select{width:100%;padding:4px 5px}td input.n{max-width:80px}
 .btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;margin:3px}
-.btn.g{background:var(--acc2)}.btn.o{background:transparent;color:var(--fg);border:1px solid var(--line)}.btn.x{background:transparent;color:var(--err);padding:4px 8px}
+.btn.g{background:var(--acc2)}.btn.o{background:transparent;color:var(--fg);border:1px solid var(--line)}.btn.x{background:transparent;color:var(--err);padding:4px 8px;margin:0}
+.btn.big{font-size:16px;padding:10px 20px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.scroll{overflow-x:auto}
-canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:pan-y}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin:6px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:4px;vertical-align:middle}
 .warn{color:var(--err);font-size:13px}.ok{color:var(--acc2)}
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:260px;overflow:auto;direction:ltr;text-align:left;font-size:11.5px}
-.sheets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.sheets{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .note{font-size:12.5px;color:var(--mut)}
-.pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
-.pc>*{min-width:0}.pc label input:not([type=checkbox]),.pc label select{width:100%}body{overflow-x:hidden}.pc .full{grid-column:1/-1}.pc .r2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
+.pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:0.8fr 2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
+.pc>*{min-width:0}.pc label input:not([type=checkbox]),.pc label select{width:100%}
+.pc .nm{grid-column:span 2}.pc .r2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
 .pc .num{position:absolute;top:-9px;right:10px;background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:0 7px}
 .pc .del{margin-inline-start:auto}
-@media (max-width:520px){.pc{grid-template-columns:1fr 1fr 0.8fr}.pc .nm{grid-column:1/-1}}
+.pc.s{grid-template-columns:1fr 1fr 0.8fr auto}.pc.s .nm{grid-column:1/-1}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
+.stats span{font-size:12px;color:var(--mut)}.stats b{font-size:16px}
+.cols{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:900px){.cols{grid-template-columns:minmax(300px,1fr) 2fr}}
+@media (max-width:560px){.pc{grid-template-columns:1fr 1fr 0.8fr}.pc .nm2,.pc .nm{grid-column:1/-1}}
+.arow{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}.arow>div{flex:1}
+#rep img{width:100%;border:1px solid var(--line);border-radius:8px}
+#rep table{width:100%;border-collapse:collapse;font-size:12.5px;margin:6px 0}#rep th,#rep td{border:1px solid var(--line);padding:3px 6px;text-align:center}
+.rsheet{margin:14px 0;break-inside:avoid}.rsheet h3{font-size:14px;margin:6px 0}
+.labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}
+.lbl{border:1.5px dashed #888;border-radius:8px;padding:6px 8px;display:flex;flex-direction:column;break-inside:avoid;background:#fff;color:#111}
+.lbl b{font-size:18px}.lbl .d{font-size:16px;direction:ltr;text-align:right}.lbl small{color:#555}
+@media print{header,nav,.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.card{border:0;padding:0}section{display:none!important}#s-report{display:block!important}.rsheet{page-break-inside:avoid}}
 </style>
 </head>
 <body>
-<header><h1>✂️ کات<span>‌مستر</span></h1><small>ابعاد ← چیدمان ورق ← جی‌کد CNC (رادونیکس)</small></header>
+<header><h1>✂️ کات<span>‌مستر</span></h1><input id="pname" placeholder="نام پروژه / مشتری"></header>
 <nav id="nav">
-<button data-s="parts" class="on">📋 قطعات</button>
-<button data-s="set">⚙️ ماشین و ابزار</button>
-<button data-s="nest">🗂️ چیدمان و جی‌کد</button>
-<button data-s="io">💾 ورود / خروج</button>
+<button data-s="parts" class="on">📋 ورود اطلاعات</button>
+<button data-s="nest">🗂️ چیدمان</button>
+<button data-s="report">🖨️ گزارش</button>
+<button data-s="set">⚙️ تنظیمات و تیغ</button>
+<button data-s="io">💾 ورود/خروج</button>
+<button data-s="arch">🗄️ بایگانی</button>
 </nav>
 <main>
 
 <section id="s-parts" class="on">
-<div class="card">
-<h2>لیست قطعات</h2>
-<p class="note">طول = ارتفاع قطعه (برای درب، سمت لولا روی طول است). نوع «درب» و «کشو» کف‌تراشی دارند؛ لولا فقط برای درب.</p>
+<div class="cols">
+<div>
+<div class="card"><h2 id="stockHead">ورق‌ها</h2>
+<p class="note">ورق‌های انبار با تعداد موجود؛ برنامه کوچک‌ترین ورقی را که قطعه در آن جا شود اول مصرف می‌کند.</p>
+<div id="slist"></div><button class="btn o" id="addS">➕ ورق</button></div>
+<div class="card"><h2>آمار</h2><div class="stats"></div>
+<div class="row" style="margin-top:8px"><button class="btn big" id="run2">⚡ چیدمان خودکار</button></div></div>
+</div>
+<div>
+<div class="card"><h2 id="partsHead">قطعات</h2>
+<p class="note">ابعاد به میلی‌متر. طول = ارتفاع قطعه (لولای درب روی ضلع طول). کد کوتاه روی نقشه و لیبل چاپ می‌شود.</p>
 <div id="plist"></div>
-<div class="row" style="margin-top:8px">
-<button class="btn" id="addP">➕ قطعه</button>
-<button class="btn o" id="sample">نمونه کابینت</button>
-<button class="btn o" id="clearP">پاک کردن همه</button>
-</div>
-</div>
-<div class="card">
-<h2>ورود سریع (چسباندن)</h2>
+<div class="row"><button class="btn" id="addP">➕ قطعه</button><button class="btn o" id="sample">نمونه کابینت</button><button class="btn o" id="clearP">پاک کردن همه</button></div></div>
+<div class="card"><h2>ورود سریع (چسباندن از اکسل)</h2>
 <p class="note">هر خط: نام، طول، عرض، تعداد، نوع (بدنه/درب/کشو). مثال: <code>درب,700,397,2,درب</code></p>
-<textarea id="paste" rows="4" style="width:100%"></textarea>
-<button class="btn o" id="doPaste">افزودن به لیست</button>
+<textarea id="paste" rows="3" style="width:100%"></textarea><button class="btn o" id="doPaste">افزودن به لیست</button></div>
+</div>
 </div>
 </section>
 
+<section id="s-nest">
+<div class="card">
+<div class="row"><button class="btn" id="run">🔄 محاسبه دوباره</button><button class="btn o" id="addOff">➕ افزودن ضایعات به لیست ورق‌ها</button></div>
+<div class="stats" style="margin:8px 0"></div>
+<div id="warns" class="warn"></div>
+<div class="sheets" id="sheetBtns"></div>
+<div class="legend"><span><i style="background:#f6d7b8"></i>قطعه</span><span><i style="background:rgba(46,125,50,.25);border:1px dashed #2e7d32"></i>ضایعات قابل استفاده</span><span class="saw"><i style="background:#c0392b;height:3px"></i>خط برش اره</span><span class="cnc"><i style="background:#9fc9e8"></i>کف‌تراشی</span><span class="cnc"><i style="background:#c0392b"></i>سوراخ لولا</span><span class="cnc"><i style="border:1px dashed #c0392b"></i>لولا پشت درب</span></div>
+<canvas id="cv" width="1600" height="800"></canvas>
+<div id="plegend" class="note"></div>
+</div>
+<div class="card" id="cncBox"><h2>جی‌کد CNC (رادونیکس)</h2>
+<div class="row"><button class="btn g" id="dl">⬇️ جی‌کد این ورق</button><button class="btn g" id="dlAll">⬇️ همه ورق‌ها</button><button class="btn o" id="showG">نمایش جی‌کد</button></div>
+<pre id="gview" style="display:none"></pre>
+<div id="backCard" style="display:none"><h2>پشت درب‌ها (سوراخ لولا)</h2>
+<p class="note">کف‌تراشی روی روی درب است و کاسه لولا پشت آن؛ بعد از برش، درب را رو به پایین بگذارید، طول در جهت X و گوشه پایین‌چپ درب روی صفر، و این فایل را اجرا کنید.</p>
+<div id="backList" class="row"></div></div>
+</div>
+</section>
+
+<section id="s-report">
+<div class="card noprint"><div class="row"><button class="btn" id="printR">🖨️ چاپ / ذخیره PDF</button><span class="note">در آیفون: چاپ ← دو انگشت روی پیش‌نمایش باز کنید ← اشتراک‌گذاری برای ذخیره PDF.</span></div></div>
+<div class="card" id="rep"></div>
+</section>
+
 <section id="s-set">
-<div class="card"><h2>ورق</h2><div class="grid">
-<label>طول ورق (X) mm<input type="number" id="sheetL" value="3660"></label>
-<label>عرض ورق (Y) mm<input type="number" id="sheetW" value="1830"></label>
-<label>ضخامت mm<input type="number" id="thick" value="16" step="0.1"></label>
-<label>حاشیه دور ورق mm<input type="number" id="margin" value="10"></label>
-<label>فاصله بین قطعات mm<input type="number" id="gap" value="10"></label>
-<label>جهت چیدمان<select id="rotAll"><option value="1">چرخش آزاد</option><option value="0">بدون چرخش (رگه)</option></select></label>
+<div class="card"><h2>نوع برش</h2><div class="grid">
+<label>دستگاه<select id="mode"><option value="cnc">CNC (چیدمان آزاد + جی‌کد)</option><option value="saw">پانل‌بر / دورکن (برش گیوتین)</option></select></label>
+<label>ضخامت ورق mm<input type="number" id="thick" value="16" step="0.1"></label>
+<label>جهت چیدمان<select id="rotAll"><option value="1">چرخش مجاز (طبق تیک هر قطعه)</option><option value="0">بدون چرخش (رگه)</option></select></label>
+<label>حداقل ضلع ضایعات قابل استفاده mm<input type="number" id="minOff" value="200"></label>
+<label class="saw">ضخامت تیغ اره mm<input type="number" id="kerf" value="3.2" step="0.1"></label>
+<label class="saw">دورکن لبه ورق mm<input type="number" id="trim" value="10"></label>
+<label class="cnc">حاشیه دور ورق mm<input type="number" id="margin" value="10"></label>
+<label class="cnc">فاصله بین قطعات mm<input type="number" id="gap" value="10"></label>
 </div></div>
 
+<div class="cnc">
 <div class="card"><h2>کتابخانه تیغ‌ها</h2>
 <p class="note">هر تیغ دستگاه را با شماره جایگاه (T) تعریف کنید؛ سپس برای هر عملیات تیغ را انتخاب کنید.</p>
-<div id="tlist"></div>
-<button class="btn" id="addT">➕ تیغ جدید</button>
+<div id="tlist"></div><button class="btn" id="addT">➕ تیغ جدید</button>
 <div class="grid" style="margin-top:10px">
 <label>تیغ برش دور قطعه<select id="opCut"></select></label>
 <label>تیغ کف‌تراشی<select id="opPocket"></select></label>
-<label>تیغ سوراخ لولا<select id="opHinge"></select></label>
-</div>
-<div class="row" style="margin-top:6px">
-<label class="chk"><input type="checkbox" id="backHinge" checked> لولای درب‌های کف‌تراشی‌شده: فایل جدا برای پشت درب</label>
-<label class="chk"><input type="checkbox" id="g43"> افزودن G43 H (جبران طول ابزار)</label></div>
+<label>تیغ سوراخ لولا<select id="opHinge"></select></label></div>
+<div class="row" style="margin-top:6px"><label class="chk"><input type="checkbox" id="backHinge" checked> لولای درب‌های کف‌تراشی‌شده: فایل جدا برای پشت درب</label>
+<label class="chk"><input type="checkbox" id="g43"> افزودن G43 H</label></div>
 <p class="note">اگر برای لولا همان تیغ برش را انتخاب کنید، سوراخ ۳۵ با فرز دایره‌ای تراشیده می‌شود.</p></div>
 
 <div class="card"><h2>برش دور قطعه</h2><div class="grid">
@@ -100,11 +142,11 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <label class="chk"><input type="checkbox" id="tabs" checked> پل نگهدارنده (Tab)</label>
 <label>ارتفاع پل mm<input type="number" id="tabH" value="2" step="0.5"></label>
 <label>طول پل mm<input type="number" id="tabL" value="10"></label>
-<label>پل فقط برای قطعه کوچکتر از (mm²)<input type="number" id="tabA" value="250000"></label>
+<label>پل برای قطعه کوچکتر از mm²<input type="number" id="tabA" value="250000"></label>
 </div></div>
 
 <div class="card"><h2>کف‌تراشی درب و کشو</h2><div class="grid">
-<label>فاصله از لبه (حاشیه قاب) mm<input type="number" id="inset" value="60"></label>
+<label>فاصله از لبه (قاب) mm<input type="number" id="inset" value="60"></label>
 <label>عمق کف‌تراشی mm<input type="number" id="pdepth" value="5" step="0.5"></label>
 <label>همپوشانی مسیر %<input type="number" id="pover" value="45"></label>
 </div></div>
@@ -115,53 +157,102 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <label>عمق سوراخ mm<input type="number" id="hDepth" value="13" step="0.5"></label>
 </div><p class="note">تعداد لولا خودکار: تا ۹۰۰: ۲، تا ۱۶۰۰: ۳، بیشتر: ۴.</p></div>
 
-<div class="card"><h2>خروجی</h2><div class="grid">
+<div class="card"><h2>خروجی جی‌کد</h2><div class="grid">
 <label>ارتفاع امن Z mm<input type="number" id="safeZ" value="20"></label>
 <label>پسوند فایل<select id="ext"><option>nc</option><option>tap</option><option>cnc</option></select></label>
-</div><p class="note">صفر X/Y گوشه پایین‌چپ ورق و صفر Z روی سطح ورق است. قبل از اولین برش واقعی، فایل را در شبیه‌ساز رادونیکس یا با تیغ بالا (هوایی) تست کنید.</p></div>
+</div><p class="note">صفر X/Y گوشه پایین‌چپ ورق و صفر Z روی سطح ورق. ترتیب: کف‌تراشی ← سوراخ ← برش (قطعات کوچک اول). قبل از اولین برش واقعی در شبیه‌ساز یا با Z بالا تست کنید.</p></div>
+</div>
 </section>
 
-<section id="s-nest">
-<div class="card">
-<div class="row"><button class="btn" id="run">🔄 محاسبه چیدمان</button><span id="stat" class="note"></span></div>
-<div id="warns" class="warn"></div>
-<div class="sheets" id="sheetBtns"></div>
-<div class="legend"><span><i style="background:#f6d7b8"></i>قطعه</span><span><i style="background:#9fc9e8"></i>کف‌تراشی</span><span><i style="background:#c0392b"></i>سوراخ لولا</span><span><i style="border:1px dashed #c0392b"></i>لولا پشت درب (فایل جدا)</span><span><i style="background:#2e7d32"></i>پل</span></div>
-<canvas id="cv" width="1400" height="720"></canvas>
-<div id="plegend" class="note"></div>
-<div class="row" style="margin-top:8px"><button class="btn g" id="dl">⬇️ دانلود جی‌کد این ورق</button><button class="btn g" id="dlAll">⬇️ همه ورق‌ها</button><button class="btn o" id="showG">نمایش جی‌کد</button></div>
-<pre id="gview" style="display:none"></pre>
-</div>
-<div class="card" id="backCard" style="display:none"><h2>پشت درب‌ها (سوراخ لولا)</h2>
-<p class="note">کف‌تراشی روی روی درب است و کاسه لولا پشت آن؛ پس بعد از برش، هر درب را رو به پایین روی میز بگذارید، طول در جهت X و گوشه پایین‌چپ درب روی صفر، و این فایل را اجرا کنید.</p>
-<div id="backList" class="row"></div></div>
-</section>
 <section id="s-io">
 <div class="card"><h2>پروژه</h2>
-<p class="note">کل پروژه (قطعات، تنظیمات و تیغ‌ها) را در یک فایل ذخیره کنید یا فایل قبلی را باز کنید.</p>
 <button class="btn g" id="expJ">⬇️ خروجی پروژه (json)</button>
 <label class="btn o" style="display:inline-block">📂 ورود پروژه<input type="file" id="impJ" accept=".json,application/json" hidden></label>
-</div>
+<button class="btn o" id="expCsv">⬇️ لیست قطعات (CSV اکسل)</button></div>
 <div class="card"><h2>خروجی DXF (نسخه 2000) برای آرت‌کم</h2>
-<p class="note">همه ورق‌ها با چیدمان فعلی در یک فایل، هر ورق زیر قبلی. لایه‌ها: SHEET ورق، PART قطعه، CUT_OUTLINE مسیر برش با جبران شعاع تیغ، POCKET کف‌تراشی، HINGE_DRILL لولا، HINGE_BACK لولای پشت درب، LABEL شماره قطعه. واحد میلی‌متر.</p>
-<button class="btn g" id="expD">⬇️ خروجی DXF 2000</button>
-</div>
+<p class="note">همه ورق‌ها در یک فایل، هر ورق زیر قبلی. لایه‌ها: SHEET، PART، CUT_OUTLINE (مسیر با جبران شعاع)، POCKET، HINGE_DRILL، HINGE_BACK، OFFCUT، SAW_CUT، LABEL. واحد میلی‌متر.</p>
+<button class="btn g" id="expD">⬇️ خروجی DXF 2000</button></div>
 <div class="card"><h2>ورود DXF</h2>
-<p class="note">شکل‌های بسته (پلی‌لاین، دایره، یا خط‌های به‌هم‌پیوسته) به‌عنوان قطعه با ابعاد مستطیل محیطی وارد لیست می‌شوند؛ شکل‌های داخل یک شکل دیگر نادیده گرفته می‌شوند. فایل CorelDRAW را از کورل با File ← Export با فرمت DXF ذخیره کنید و اینجا وارد کنید.</p>
-<label class="btn o" style="display:inline-block">📂 انتخاب فایل DXF<input type="file" id="impD" accept=".dxf" hidden></label>
+<p class="note">شکل‌های بسته به‌عنوان قطعه (مستطیل محیطی) وارد لیست می‌شوند؛ شکل‌های داخلی نادیده گرفته می‌شوند. فایل کورل را با File ← Export به DXF ببرید.</p>
+<label class="btn o" style="display:inline-block">📂 فایل DXF<input type="file" id="impD" accept=".dxf" hidden></label>
 <label class="btn o" style="display:inline-block">📂 فایل CDR<input type="file" id="impC" accept=".cdr" hidden></label>
-<div id="impMsg" class="note"></div>
-</div>
+<div id="impMsg" class="note"></div></div>
+</section>
+
+<section id="s-arch">
+<div class="card"><h2>بایگانی پروژه‌ها</h2>
+<p class="note">پروژه‌ها روی همین دستگاه ذخیره می‌شوند. برای انتقال به دستگاه دیگر از «خروجی پروژه» استفاده کنید.</p>
+<div class="row"><button class="btn g" id="saveA">💾 ذخیره پروژه فعلی</button><button class="btn o" id="newP">📄 پروژه جدید</button></div>
+<div id="alist"></div></div>
 </section>
 </main>
-
 <script>
-/* ===== CORE (pure functions) ===== */
 const R3=v=>(Math.round(v*1000)/1000).toFixed(3).replace(/\.?0+$/,'')||'0';
-
 function hingeCount(L){return L<=900?2:L<=1600?3:4;}
 
-/* features in part-local coords: u along length L (0..L), v along width W (0..W) */
+/* ===== Packing: stock inventory, CNC (MaxRects) or panel saw (guillotine) ===== */
+function packSheets(items,S,stockIn){
+  const saw=S.mode==='saw', sp=saw?S.kerf:S.gap, mg=saw?S.trim:S.margin;
+  const stock=(stockIn&&stockIn.length?stockIn:[{name:'ورق',L:S.sheetL||3660,W:S.sheetW||1830,qty:999}]).map((s,i)=>({...s,idx:i,left:(+s.qty>0?+s.qty:0)}));
+  const sorted=items.slice().sort((a,b)=>Math.max(b.L,b.W)-Math.max(a.L,a.W)||b.L*b.W-a.L*a.W);
+  const sheets=[], unplaced=[];
+  const fitsBin=(it,bw,bh)=>(it.L+sp<=bw+1e-6&&it.W+sp<=bh+1e-6)||(it.rot&&it.W+sp<=bw+1e-6&&it.L+sp<=bh+1e-6);
+  function openSheet(it){
+    const c=stock.filter(s=>s.left>0&&fitsBin(it,s.L-2*mg+sp,s.W-2*mg+sp)).sort((a,b)=>a.L*a.W-b.L*b.W)[0];
+    if(!c) return null; c.left--;
+    const bw=c.L-2*mg+sp, bh=c.W-2*mg+sp;
+    const sh={L:c.L,W:c.W,name:c.name,stockIdx:c.idx,mg,sp,bw,bh,free:[{x:0,y:0,w:bw,h:bh}],placed:[],cuts:[]};
+    sheets.push(sh); return sh;
+  }
+  function candidates(sh,it){
+    const res=[]; const opts=[{w:it.L+sp,h:it.W+sp,rot:false}]; if(it.rot&&it.L!==it.W) opts.push({w:it.W+sp,h:it.L+sp,rot:true});
+    sh.free.forEach((fr,fi)=>opts.forEach(o=>{ if(o.w<=fr.w+1e-6&&o.h<=fr.h+1e-6){
+      const sc1=saw?(fr.w*fr.h-o.w*o.h):Math.min(fr.w-o.w,fr.h-o.h), sc2=saw?Math.min(fr.w-o.w,fr.h-o.h):Math.max(fr.w-o.w,fr.h-o.h);
+      res.push({fi,fr,o,sc1,sc2}); }})); return res;
+  }
+  function placeMR(sh,c){
+    const r={x:c.fr.x,y:c.fr.y,w:c.o.w,h:c.o.h}; const nf=[];
+    for(const fr of sh.free){
+      if(r.x>=fr.x+fr.w||r.x+r.w<=fr.x||r.y>=fr.y+fr.h||r.y+r.h<=fr.y){nf.push(fr);continue;}
+      if(r.x>fr.x) nf.push({x:fr.x,y:fr.y,w:r.x-fr.x,h:fr.h});
+      if(r.x+r.w<fr.x+fr.w) nf.push({x:r.x+r.w,y:fr.y,w:fr.x+fr.w-r.x-r.w,h:fr.h});
+      if(r.y>fr.y) nf.push({x:fr.x,y:fr.y,w:fr.w,h:r.y-fr.y});
+      if(r.y+r.h<fr.y+fr.h) nf.push({x:fr.x,y:r.y+r.h,w:fr.w,h:fr.y+fr.h-r.y-r.h});
+    }
+    sh.free=nf.filter((a,i)=>!nf.some((b,j)=>j!==i&&a.x>=b.x-1e-9&&a.y>=b.y-1e-9&&a.x+a.w<=b.x+b.w+1e-9&&a.y+a.h<=b.y+b.h+1e-9&&(j<i||!(a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h))));
+  }
+  function placeG(sh,c){
+    const F=c.fr, w=c.o.w, h=c.o.h, pw=w-sp, ph=h-sp; sh.free.splice(c.fi,1);
+    const A=[{x:F.x+w,y:F.y,w:F.w-w,h:F.h},{x:F.x,y:F.y+h,w:w,h:F.h-h}];      /* vertical cut first */
+    const B=[{x:F.x,y:F.y+h,w:F.w,h:F.h-h},{x:F.x+w,y:F.y,w:F.w-w,h:h}];      /* horizontal cut first */
+    const big=L=>Math.max(...L.map(r=>r.w*r.h));
+    const useA=big(A)>=big(B); const L=useA?A:B;
+    L.forEach(r=>{if(r.w>sp+1e-6&&r.h>sp+1e-6) sh.free.push(r);});
+    const cx=F.x+pw, cy=F.y+ph;
+    if(useA){ if(F.w-w>1e-6) sh.cuts.push({x1:cx,y1:F.y,x2:cx,y2:F.y+F.h}); if(F.h-h>1e-6) sh.cuts.push({x1:F.x,y1:cy,x2:F.x+pw,y2:cy}); }
+    else { if(F.h-h>1e-6) sh.cuts.push({x1:F.x,y1:cy,x2:F.x+F.w,y2:cy}); if(F.w-w>1e-6) sh.cuts.push({x1:cx,y1:F.y,x2:cx,y2:F.y+ph}); }
+  }
+  for(const it of sorted){
+    let best=null;
+    for(const sh of sheets){ for(const c of candidates(sh,it)){ if(!best||c.sc1<best.c.sc1-1e-9||(Math.abs(c.sc1-best.c.sc1)<1e-9&&c.sc2<best.c.sc2)) best={sh,c}; } if(best&&!saw) break; }
+    if(!best){ const sh=openSheet(it); if(!sh){unplaced.push(it);continue;} const cs=candidates(sh,it).sort((a,b)=>a.sc1-b.sc1||a.sc2-b.sc2); if(!cs.length){unplaced.push(it);continue;} best={sh,c:cs[0]}; }
+    const {sh,c}=best;
+    sh.placed.push({it,x:c.fr.x+mg,y:c.fr.y+mg,rot:c.o.rot});
+    if(saw) placeG(sh,c); else placeMR(sh,c);
+  }
+  /* offcuts: non-overlapping leftover rectangles big enough to keep */
+  sheets.forEach(sh=>{
+    let fr=sh.free.map(r=>({x:r.x,y:r.y,w:Math.min(r.w,sh.bw-sh.sp-r.x)>0?r.w-(r.x+r.w>=sh.bw-1e-6?sh.sp:0):0,h:r.h-(r.y+r.h>=sh.bh-1e-6?sh.sp:0)})).filter(r=>r.w>0&&r.h>0);
+    fr.sort((a,b)=>b.w*b.h-a.w*a.h); const pick=[];
+    for(const r of fr){ if(Math.min(r.w,r.h)<S.minOff) continue; if(pick.some(p=>r.x<p.x+p.w&&r.x+r.w>p.x&&r.y<p.y+p.h&&r.y+r.h>p.y)) continue; pick.push(r); }
+    sh.offcuts=pick.map(r=>({x:r.x+sh.mg,y:r.y+sh.mg,w:Math.round(r.w*10)/10,h:Math.round(r.h*10)/10}));
+    sh.cuts=sh.cuts.map(c=>({x1:c.x1+sh.mg,y1:c.y1+sh.mg,x2:c.x2+sh.mg,y2:c.y2+sh.mg}));
+    const used=sh.placed.reduce((a,p)=>a+p.it.L*p.it.W,0); sh.yield=used/(sh.L*sh.W)*100; sh.usedArea=used;
+  });
+  return {sheets,unplaced};
+}
+
+
 function partFeatures(p,S){
   const f={pocket:null,holes:[]};
   if(p.pocket && (p.type==='door'||p.type==='drawer')){
@@ -180,52 +271,13 @@ function partFeatures(p,S){
   return f;
 }
 
-/* MaxRects bin packing (best short side fit) */
-function packSheets(items,S){
-  const binW=S.sheetL-2*S.margin+S.gap, binH=S.sheetW-2*S.margin+S.gap;
-  const sorted=items.slice().sort((a,b)=>Math.max(b.L,b.W)-Math.max(a.L,a.W)||b.L*b.W-a.L*a.W);
-  const sheets=[]; const unplaced=[];
-  function newBin(){return {free:[{x:0,y:0,w:binW,h:binH}],placed:[]};}
-  function tryPlace(bin,it){
-    let best=null;
-    const opts=[{w:it.L+S.gap,h:it.W+S.gap,rot:false}];
-    if(it.rot) opts.push({w:it.W+S.gap,h:it.L+S.gap,rot:true});
-    for(const fr of bin.free) for(const o of opts){
-      if(o.w<=fr.w+1e-6&&o.h<=fr.h+1e-6){
-        const ss=Math.min(fr.w-o.w,fr.h-o.h), ls=Math.max(fr.w-o.w,fr.h-o.h);
-        if(!best||ss<best.ss||(ss===best.ss&&ls<best.ls)) best={x:fr.x,y:fr.y,w:o.w,h:o.h,rot:o.rot,ss,ls};
-      }
-    }
-    return best;
-  }
-  function split(bin,r){
-    const nf=[];
-    for(const fr of bin.free){
-      if(r.x>=fr.x+fr.w||r.x+r.w<=fr.x||r.y>=fr.y+fr.h||r.y+r.h<=fr.y){nf.push(fr);continue;}
-      if(r.x>fr.x) nf.push({x:fr.x,y:fr.y,w:r.x-fr.x,h:fr.h});
-      if(r.x+r.w<fr.x+fr.w) nf.push({x:r.x+r.w,y:fr.y,w:fr.x+fr.w-r.x-r.w,h:fr.h});
-      if(r.y>fr.y) nf.push({x:fr.x,y:fr.y,w:fr.w,h:r.y-fr.y});
-      if(r.y+r.h<fr.y+fr.h) nf.push({x:fr.x,y:r.y+r.h,w:fr.w,h:fr.y+fr.h-r.y-r.h});
-    }
-    bin.free=nf.filter((a,i)=>!nf.some((b,j)=>j!==i&&a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h&&(j<i||a.x!==b.x||a.y!==b.y||a.w!==b.w||a.h!==b.h)));
-  }
-  for(const it of sorted){
-    if((it.L+S.gap>binW||it.W+S.gap>binH)&&(!it.rot||it.W+S.gap>binW||it.L+S.gap>binH)){unplaced.push(it);continue;}
-    let done=false;
-    for(const bin of sheets){const b=tryPlace(bin,it); if(b){bin.placed.push({it,x:b.x+S.margin,y:b.y+S.margin,rot:b.rot});split(bin,b);done=true;break;}}
-    if(!done){const bin=newBin(); const b=tryPlace(bin,it); if(b){bin.placed.push({it,x:b.x+S.margin,y:b.y+S.margin,rot:b.rot});split(bin,b);sheets.push(bin);} else unplaced.push(it);}
-  }
-  return {sheets,unplaced};
-}
-
-/* local (u,v) -> sheet (x,y). not rotated: x=px+u, y=py+v ; rotated: x=px+v, y=py+(L-u) */
 function mapUV(pl,u,v){const p=pl.it; return pl.rot?{x:pl.x+v,y:pl.y+(p.L-u)}:{x:pl.x+u,y:pl.y+v};}
+
 function placedRect(pl){const p=pl.it;return pl.rot?{x:pl.x,y:pl.y,w:p.W,h:p.L}:{x:pl.x,y:pl.y,w:p.L,h:p.W};}
 
-/* ===== G-code ===== */
 function gcodeSheet(sheet,S,idx,total){
   const g=[]; const Z=S.safeZ; const out=s=>g.push(s);
-  out('%'); out(`(CUTMASTER SHEET ${idx+1}/${total})`); out(`(SHEET ${S.sheetL}x${S.sheetW} T=${S.thick} ORIGIN X0Y0=LOWER-LEFT Z0=TOP)`);
+  out('%'); out(`(CUTMASTER SHEET ${idx+1}/${total})`); out(`(SHEET ${sheet.L}x${sheet.W} T=${S.thick} ORIGIN X0Y0=LOWER-LEFT Z0=TOP)`);
   out('G21 G90 G17 G40 G49 G80'); out(`G0 Z${R3(Z)}`);
   let curT=null;
   function tool(t,s,label){ if(curT!==t){ if(curT!==null){ out(`M5`); out(`G0 Z${R3(Z)}`);} out(`(${label})`); out(`T${t} M6`); if(S.g43) out(`G43 H${t}`); curT=t; } out(`M3 S${s}`); out('G4 P2'); }
@@ -314,8 +366,6 @@ function gcodeSheet(sheet,S,idx,total){
   return g.join('\n');
 }
 
-/* back-face hinge program for one door: door face-down, origin X0Y0 = door lower-left corner, length along X.
-   Flipping about the long axis mirrors v: y = W - v */
 function gcodeDoorBack(p,S,label){
   const f=partFeatures(p,S); const hs=f.backHoles||[]; const Z=S.safeZ; const g=[]; const out=s=>g.push(s);
   out('%'); out(`(CUTMASTER DOOR BACK ${label} ${p.L}x${p.W} HINGE-${String(p.hinge).toUpperCase()})`);
@@ -335,7 +385,9 @@ function gcodeDoorBack(p,S,label){
   return g.join('\n');
 }
 
-const DXF_TPL="  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\n$ACADMAINTVER\n 70\n6\n  9\n$DWGCODEPAGE\n  3\nANSI_1252\n  9\n$INSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$EXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$EXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$LIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$LIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$ORTHOMODE\n 70\n0\n  9\n$REGENMODE\n 70\n1\n  9\n$FILLMODE\n 70\n1\n  9\n$QTEXTMODE\n 70\n0\n  9\n$MIRRTEXT\n 70\n1\n  9\n$LTSCALE\n 40\n1.0\n  9\n$ATTMODE\n 70\n1\n  9\n$TEXTSIZE\n 40\n2.5\n  9\n$TRACEWID\n 40\n1.0\n  9\n$TEXTSTYLE\n  7\nStandard\n  9\n$CLAYER\n  8\n0\n  9\n$CELTYPE\n  6\nByLayer\n  9\n$CECOLOR\n 62\n256\n  9\n$CELTSCALE\n 40\n1.0\n  9\n$DISPSILH\n 70\n0\n  9\n$DIMSCALE\n 40\n1.0\n  9\n$DIMASZ\n 40\n2.5\n  9\n$DIMEXO\n 40\n0.625\n  9\n$DIMDLI\n 40\n3.75\n  9\n$DIMRND\n 40\n0.0\n  9\n$DIMDLE\n 40\n0.0\n  9\n$DIMEXE\n 40\n1.25\n  9\n$DIMTP\n 40\n0.0\n  9\n$DIMTM\n 40\n0.0\n  9\n$DIMTXT\n 40\n2.5\n  9\n$DIMCEN\n 40\n2.5\n  9\n$DIMTSZ\n 40\n0.0\n  9\n$DIMTOL\n 70\n0\n  9\n$DIMLIM\n 70\n0\n  9\n$DIMTIH\n 70\n0\n  9\n$DIMTOH\n 70\n0\n  9\n$DIMSE1\n 70\n0\n  9\n$DIMSE2\n 70\n0\n  9\n$DIMTAD\n 70\n1\n  9\n$DIMZIN\n 70\n8\n  9\n$DIMBLK\n  1\n\n  9\n$DIMASO\n 70\n1\n  9\n$DIMSHO\n 70\n1\n  9\n$DIMPOST\n  1\n\n  9\n$DIMAPOST\n  1\n\n  9\n$DIMALT\n 70\n0\n  9\n$DIMALTD\n 70\n3\n  9\n$DIMALTF\n 40\n0.03937007874\n  9\n$DIMLFAC\n 40\n1.0\n  9\n$DIMTOFL\n 70\n1\n  9\n$DIMTVP\n 40\n0.0\n  9\n$DIMTIX\n 70\n0\n  9\n$DIMSOXD\n 70\n0\n  9\n$DIMSAH\n 70\n0\n  9\n$DIMBLK1\n  1\n\n  9\n$DIMBLK2\n  1\n\n  9\n$DIMSTYLE\n  2\nISO-25\n  9\n$DIMCLRD\n 70\n0\n  9\n$DIMCLRE\n 70\n0\n  9\n$DIMCLRT\n 70\n0\n  9\n$DIMTFAC\n 40\n1.0\n  9\n$DIMGAP\n 40\n0.625\n  9\n$DIMJUST\n 70\n0\n  9\n$DIMSD1\n 70\n0\n  9\n$DIMSD2\n 70\n0\n  9\n$DIMTOLJ\n 70\n0\n  9\n$DIMTZIN\n 70\n8\n  9\n$DIMALTZ\n 70\n0\n  9\n$DIMALTTZ\n 70\n0\n  9\n$DIMUPT\n 70\n0\n  9\n$DIMDEC\n 70\n2\n  9\n$DIMTDEC\n 70\n2\n  9\n$DIMALTU\n 70\n2\n  9\n$DIMALTTD\n 70\n3\n  9\n$DIMTXSTY\n  7\nStandard\n  9\n$DIMAUNIT\n 70\n0\n  9\n$DIMADEC\n 70\n0\n  9\n$DIMALTRND\n 40\n0.0\n  9\n$DIMAZIN\n 70\n0\n  9\n$DIMDSEP\n 70\n44\n  9\n$DIMATFIT\n 70\n3\n  9\n$DIMFRAC\n 70\n0\n  9\n$DIMLDRBLK\n  1\n\n  9\n$DIMLUNIT\n 70\n2\n  9\n$DIMLWD\n 70\n-2\n  9\n$DIMLWE\n 70\n-2\n  9\n$DIMTMOVE\n 70\n0\n  9\n$LUNITS\n 70\n2\n  9\n$LUPREC\n 70\n4\n  9\n$SKETCHINC\n 40\n1.0\n  9\n$FILLETRAD\n 40\n10.0\n  9\n$AUNITS\n 70\n0\n  9\n$AUPREC\n 70\n2\n  9\n$MENU\n  1\n.\n  9\n$ELEVATION\n 40\n0.0\n  9\n$PELEVATION\n 40\n0.0\n  9\n$THICKNESS\n 40\n0.0\n  9\n$LIMCHECK\n 70\n0\n  9\n$CHAMFERA\n 40\n0.0\n  9\n$CHAMFERB\n 40\n0.0\n  9\n$CHAMFERC\n 40\n0.0\n  9\n$CHAMFERD\n 40\n0.0\n  9\n$SKPOLY\n 70\n0\n  9\n$TDCREATE\n 40\n2461404.5263310187\n  9\n$TDUCREATE\n 40\n2458532.153996898\n  9\n$TDUPDATE\n 40\n2461404.5263310187\n  9\n$TDUUPDATE\n 40\n2458532.1544311\n  9\n$TDINDWG\n 40\n0.0\n  9\n$TDUSRTIMER\n 40\n0.0\n  9\n$USRTIMER\n 70\n1\n  9\n$ANGBASE\n 50\n0.0\n  9\n$ANGDIR\n 70\n0\n  9\n$PDMODE\n 70\n0\n  9\n$PDSIZE\n 40\n0.0\n  9\n$PLINEWID\n 40\n0.0\n  9\n$SPLFRAME\n 70\n0\n  9\n$SPLINETYPE\n 70\n6\n  9\n$SPLINESEGS\n 70\n8\n  9\n$HANDSEED\n  5\n3A\n  9\n$SURFTAB1\n 70\n6\n  9\n$SURFTAB2\n 70\n6\n  9\n$SURFTYPE\n 70\n6\n  9\n$SURFU\n 70\n6\n  9\n$SURFV\n 70\n6\n  9\n$UCSBASE\n  2\n\n  9\n$UCSNAME\n  2\n\n  9\n$UCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$UCSORTHOREF\n  2\n\n  9\n$UCSORTHOVIEW\n 70\n0\n  9\n$UCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSBASE\n  2\n\n  9\n$PUCSNAME\n  2\n\n  9\n$PUCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$PUCSORTHOREF\n  2\n\n  9\n$PUCSORTHOVIEW\n 70\n0\n  9\n$PUCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$USERI1\n 70\n0\n  9\n$USERI2\n 70\n0\n  9\n$USERI3\n 70\n0\n  9\n$USERI4\n 70\n0\n  9\n$USERI5\n 70\n0\n  9\n$USERR1\n 40\n0.0\n  9\n$USERR2\n 40\n0.0\n  9\n$USERR3\n 40\n0.0\n  9\n$USERR4\n 40\n0.0\n  9\n$USERR5\n 40\n0.0\n  9\n$WORLDVIEW\n 70\n1\n  9\n$SHADEDGE\n 70\n3\n  9\n$SHADEDIF\n 70\n70\n  9\n$TILEMODE\n 70\n1\n  9\n$MAXACTVP\n 70\n64\n  9\n$PINSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PLIMCHECK\n 70\n0\n  9\n$PEXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$PEXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$PLIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$PLIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$UNITMODE\n 70\n0\n  9\n$VISRETAIN\n 70\n1\n  9\n$PLINEGEN\n 70\n0\n  9\n$PSLTSCALE\n 70\n1\n  9\n$TREEDEPTH\n 70\n3020\n  9\n$CMLSTYLE\n  2\nStandard\n  9\n$CMLJUST\n 70\n0\n  9\n$CMLSCALE\n 40\n20.0\n  9\n$PROXYGRAPHICS\n 70\n1\n  9\n$MEASUREMENT\n 70\n1\n  9\n$CELWEIGHT\n370\n-1\n  9\n$ENDCAPS\n280\n0\n  9\n$JOINSTYLE\n280\n0\n  9\n$LWDISPLAY\n290\n0\n  9\n$INSUNITS\n 70\n4\n  9\n$HYPERLINKBASE\n  1\n\n  9\n$STYLESHEET\n  1\n\n  9\n$XEDIT\n290\n1\n  9\n$CEPSNTYPE\n380\n0\n  9\n$PSTYLEMODE\n290\n1\n  9\n$FINGERPRINTGUID\n  2\n{460173AA-6315-47F6-AC73-13B336C9DDC2}\n  9\n$VERSIONGUID\n  2\n{BDFE0EF1-D2EF-440C-A7A0-A2C495CA4C89}\n  9\n$EXTNAMES\n290\n1\n  9\n$PSVPSCALE\n 40\n0.0\n  9\n$OLESTARTUP\n290\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nCLASSES\n  0\nCLASS\n  1\nACDBDICTIONARYWDFLT\n  2\nAcDbDictionaryWithDefault\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nSUN\n  2\nAcDbSun\n  3\nSCENEOE\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nVISUALSTYLE\n  2\nAcDbVisualStyle\n  3\nObjectDBX Classes\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nMATERIAL\n  2\nAcDbMaterial\n  3\nObjectDBX Classes\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nSCALE\n  2\nAcDbScale\n  3\nObjectDBX Classes\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nTABLESTYLE\n  2\nAcDbTableStyle\n  3\nObjectDBX Classes\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nMLEADERSTYLE\n  2\nAcDbMLeaderStyle\n  3\nACDB_MLEADERSTYLE_CLASS\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nDICTIONARYVAR\n  2\nAcDbDictionaryVar\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nCELLSTYLEMAP\n  2\nAcDbCellStyleMap\n  3\nObjectDBX Classes\n 90\n1152\n280\n0\n281\n0\n  0\nCLASS\n  1\nMENTALRAYRENDERSETTINGS\n  2\nAcDbMentalRayRenderSettings\n  3\nSCENEOE\n 90\n1024\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBDETAILVIEWSTYLE\n  2\nAcDbDetailViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBSECTIONVIEWSTYLE\n  2\nAcDbSectionViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n280\n0\n281\n0\n  0\nCLASS\n  1\nRASTERVARIABLES\n  2\nAcDbRasterVariables\n  3\nISM\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBPLACEHOLDER\n  2\nAcDbPlaceHolder\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nLAYOUT\n  2\nAcDbLayout\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nTABLES\n  0\nTABLE\n  2\nVPORT\n  5\n8\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nVPORT\n  5\n23\n330\n8\n100\nAcDbSymbolTableRecord\n100\nAcDbViewportTableRecord\n  2\n*Active\n 70\n0\n 10\n0.0\n 20\n0.0\n 11\n1.0\n 21\n1.0\n 12\n0.0\n 22\n0.0\n 13\n0.0\n 23\n0.0\n 14\n0.5\n 24\n0.5\n 15\n0.5\n 25\n0.5\n 16\n0.0\n 26\n0.0\n 36\n1.0\n 17\n0.0\n 27\n0.0\n 37\n0.0\n 40\n1000.0\n 41\n1.34\n 42\n50.0\n 43\n0.0\n 44\n0.0\n 50\n0.0\n 51\n0.0\n 71\n0\n 72\n1000\n 73\n1\n 74\n3\n 75\n0\n 76\n0\n 77\n0\n 78\n0\n281\n0\n 65\n0\n146\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLTYPE\n  5\n2\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nLTYPE\n  5\n24\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByBlock\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n25\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByLayer\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n26\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nContinuous\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLAYER\n  5\n1\n330\n0\n100\nAcDbSymbolTable\n 70\n10\n  0\nLAYER\n  5\n27\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\n0\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n28\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDefpoints\n 70\n0\n 62\n7\n  6\nContinuous\n290\n0\n370\n-3\n390\n13\n  0\nLAYER\n  5\n2F\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nSHEET\n 70\n0\n 62\n8\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n30\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nCUT_OUTLINE\n 70\n0\n 62\n1\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n31\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nPART\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n32\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nPOCKET\n 70\n0\n 62\n5\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n33\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nHINGE_DRILL\n 70\n0\n 62\n3\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n34\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nHINGE_BACK\n 70\n0\n 62\n6\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n35\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nTABS\n 70\n0\n 62\n3\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n36\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nLABEL\n 70\n0\n 62\n2\n  6\nContinuous\n370\n-3\n390\n13\n  0\nENDTAB\n  0\nTABLE\n  2\nSTYLE\n  5\n5\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nSTYLE\n  5\n29\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n  2\nStandard\n 70\n0\n 40\n0.0\n 41\n1.0\n 50\n0.0\n 71\n0\n 42\n2.5\n  3\ntxt\n  4\n\n  0\nENDTAB\n  0\nTABLE\n  2\nVIEW\n  5\n7\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nUCS\n  5\n6\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nAPPID\n  5\n3\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nAPPID\n  5\n2A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nACAD\n 70\n0\n  0\nAPPID\n  5\n37\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nHATCHBACKGROUNDCOLOR\n 70\n0\n  0\nAPPID\n  5\n38\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nEZDXF\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nDIMSTYLE\n  5\n4\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n100\nAcDbDimStyleTable\n  0\nDIMSTYLE\n105\n2B\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n  2\nStandard\n 70\n0\n  3\n\n  4\n\n 40\n1.0\n 41\n2.5\n 42\n0.625\n 43\n3.75\n 44\n1.25\n 45\n0.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n140\n2.5\n141\n2.5\n142\n0.0\n143\n0.03937007874\n144\n1.0\n145\n0.0\n146\n1.0\n147\n0.625\n148\n0.0\n 71\n0\n 72\n0\n 73\n0\n 74\n0\n 75\n0\n 76\n0\n 77\n1\n 78\n8\n 79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n0\n177\n0\n178\n0\n179\n2\n271\n2\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n371\n-2\n372\n-2\n  0\nENDTAB\n  0\nTABLE\n  2\nBLOCK_RECORD\n  5\n9\n330\n0\n100\nAcDbSymbolTable\n 70\n2\n  0\nBLOCK_RECORD\n  5\n17\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Model_Space\n340\n1A\n  0\nBLOCK_RECORD\n  5\n1B\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Paper_Space\n340\n1E\n  0\nENDTAB\n  0\nENDSEC\n  0\nSECTION\n  2\nBLOCKS\n  0\nBLOCK\n  5\n18\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Model_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Model_Space\n  1\n\n  0\nENDBLK\n  5\n19\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nBLOCK\n  5\n1C\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Paper_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Paper_Space\n  1\n\n  0\nENDBLK\n  5\n1D\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nENDSEC\n  0\nSECTION\n  2\nENTITIES\n  0\nENDSEC\n  0\nSECTION\n  2\nOBJECTS\n  0\nDICTIONARY\n  5\nA\n330\n0\n100\nAcDbDictionary\n281\n1\n  3\nACAD_COLOR\n350\nB\n  3\nACAD_GROUP\n350\nC\n  3\nACAD_LAYOUT\n350\nD\n  3\nACAD_MATERIAL\n350\nE\n  3\nACAD_MLEADERSTYLE\n350\nF\n  3\nACAD_MLINESTYLE\n350\n10\n  3\nACAD_PLOTSETTINGS\n350\n11\n  3\nACAD_PLOTSTYLENAME\n350\n12\n  3\nACAD_SCALELIST\n350\n14\n  3\nACAD_TABLESTYLE\n350\n15\n  3\nACAD_VISUALSTYLE\n350\n16\n  3\nEZDXF_META\n350\n2D\n  0\nDICTIONARY\n  5\nB\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nC\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nD\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nModel\n350\n1A\n  3\nLayout1\n350\n1E\n  0\nDICTIONARY\n  5\nE\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nByBlock\n350\n1F\n  3\nByLayer\n350\n20\n  3\nGlobal\n350\n21\n  0\nDICTIONARY\n  5\nF\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n2C\n  0\nDICTIONARY\n  5\n10\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n22\n  0\nDICTIONARY\n  5\n11\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nACDBDICTIONARYWDFLT\n  5\n12\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nNormal\n350\n13\n100\nAcDbDictionaryWithDefault\n340\n13\n  0\nACDBPLACEHOLDER\n  5\n13\n330\n12\n  0\nDICTIONARY\n  5\n14\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n15\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n16\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nLAYOUT\n  5\n1A\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n1024\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nModel\n 70\n1\n 71\n0\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n17\n  0\nLAYOUT\n  5\n1E\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n0\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nLayout1\n 70\n1\n 71\n1\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n1B\n  0\nMATERIAL\n  5\n1F\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByBlock\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n20\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByLayer\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n21\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nGlobal\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMLINESTYLE\n  5\n22\n102\n{ACAD_REACTORS\n330\n10\n102\n}\n330\n10\n100\nAcDbMlineStyle\n  2\nStandard\n 70\n0\n  3\n\n 62\n256\n 51\n90.0\n 52\n90.0\n 71\n2\n 49\n0.5\n 62\n256\n  6\nBYLAYER\n 49\n-0.5\n 62\n256\n  6\nBYLAYER\n  0\nMLEADERSTYLE\n  5\n2C\n102\n{ACAD_REACTORS\n330\nF\n102\n}\n330\nF\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n 90\n2\n 40\n0.0\n 41\n0.0\n173\n1\n 91\n-1056964608\n 92\n-2\n290\n1\n 42\n2.0\n291\n1\n 43\n8.0\n  3\nStandard\n 44\n4.0\n300\n\n342\n29\n174\n1\n175\n1\n176\n0\n178\n1\n 93\n-1056964608\n 45\n4.0\n292\n0\n297\n0\n 46\n4.0\n 94\n-1056964608\n 47\n1.0\n 49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n  0\nDICTIONARY\n  5\n2D\n330\nA\n100\nAcDbDictionary\n280\n1\n281\n1\n  3\nCREATED_BY_EZDXF\n350\n2E\n  3\nWRITTEN_BY_EZDXF\n350\n39\n  0\nDICTIONARYVAR\n  5\n2E\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-29T12:37:55.561548+00:00\n  0\nDICTIONARYVAR\n  5\n39\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-29T12:37:55.562378+00:00\n  0\nENDSEC\n  0\nEOF\n";
+const DXF_TPL="  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\n$ACADMAINTVER\n 70\n6\n  9\n$DWGCODEPAGE\n  3\nANSI_1252\n  9\n$INSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$EXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$EXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$LIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$LIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$ORTHOMODE\n 70\n0\n  9\n$REGENMODE\n 70\n1\n  9\n$FILLMODE\n 70\n1\n  9\n$QTEXTMODE\n 70\n0\n  9\n$MIRRTEXT\n 70\n1\n  9\n$LTSCALE\n 40\n1.0\n  9\n$ATTMODE\n 70\n1\n  9\n$TEXTSIZE\n 40\n2.5\n  9\n$TRACEWID\n 40\n1.0\n  9\n$TEXTSTYLE\n  7\nStandard\n  9\n$CLAYER\n  8\n0\n  9\n$CELTYPE\n  6\nByLayer\n  9\n$CECOLOR\n 62\n256\n  9\n$CELTSCALE\n 40\n1.0\n  9\n$DISPSILH\n 70\n0\n  9\n$DIMSCALE\n 40\n1.0\n  9\n$DIMASZ\n 40\n2.5\n  9\n$DIMEXO\n 40\n0.625\n  9\n$DIMDLI\n 40\n3.75\n  9\n$DIMRND\n 40\n0.0\n  9\n$DIMDLE\n 40\n0.0\n  9\n$DIMEXE\n 40\n1.25\n  9\n$DIMTP\n 40\n0.0\n  9\n$DIMTM\n 40\n0.0\n  9\n$DIMTXT\n 40\n2.5\n  9\n$DIMCEN\n 40\n2.5\n  9\n$DIMTSZ\n 40\n0.0\n  9\n$DIMTOL\n 70\n0\n  9\n$DIMLIM\n 70\n0\n  9\n$DIMTIH\n 70\n0\n  9\n$DIMTOH\n 70\n0\n  9\n$DIMSE1\n 70\n0\n  9\n$DIMSE2\n 70\n0\n  9\n$DIMTAD\n 70\n1\n  9\n$DIMZIN\n 70\n8\n  9\n$DIMBLK\n  1\n\n  9\n$DIMASO\n 70\n1\n  9\n$DIMSHO\n 70\n1\n  9\n$DIMPOST\n  1\n\n  9\n$DIMAPOST\n  1\n\n  9\n$DIMALT\n 70\n0\n  9\n$DIMALTD\n 70\n3\n  9\n$DIMALTF\n 40\n0.03937007874\n  9\n$DIMLFAC\n 40\n1.0\n  9\n$DIMTOFL\n 70\n1\n  9\n$DIMTVP\n 40\n0.0\n  9\n$DIMTIX\n 70\n0\n  9\n$DIMSOXD\n 70\n0\n  9\n$DIMSAH\n 70\n0\n  9\n$DIMBLK1\n  1\n\n  9\n$DIMBLK2\n  1\n\n  9\n$DIMSTYLE\n  2\nISO-25\n  9\n$DIMCLRD\n 70\n0\n  9\n$DIMCLRE\n 70\n0\n  9\n$DIMCLRT\n 70\n0\n  9\n$DIMTFAC\n 40\n1.0\n  9\n$DIMGAP\n 40\n0.625\n  9\n$DIMJUST\n 70\n0\n  9\n$DIMSD1\n 70\n0\n  9\n$DIMSD2\n 70\n0\n  9\n$DIMTOLJ\n 70\n0\n  9\n$DIMTZIN\n 70\n8\n  9\n$DIMALTZ\n 70\n0\n  9\n$DIMALTTZ\n 70\n0\n  9\n$DIMUPT\n 70\n0\n  9\n$DIMDEC\n 70\n2\n  9\n$DIMTDEC\n 70\n2\n  9\n$DIMALTU\n 70\n2\n  9\n$DIMALTTD\n 70\n3\n  9\n$DIMTXSTY\n  7\nStandard\n  9\n$DIMAUNIT\n 70\n0\n  9\n$DIMADEC\n 70\n0\n  9\n$DIMALTRND\n 40\n0.0\n  9\n$DIMAZIN\n 70\n0\n  9\n$DIMDSEP\n 70\n44\n  9\n$DIMATFIT\n 70\n3\n  9\n$DIMFRAC\n 70\n0\n  9\n$DIMLDRBLK\n  1\n\n  9\n$DIMLUNIT\n 70\n2\n  9\n$DIMLWD\n 70\n-2\n  9\n$DIMLWE\n 70\n-2\n  9\n$DIMTMOVE\n 70\n0\n  9\n$LUNITS\n 70\n2\n  9\n$LUPREC\n 70\n4\n  9\n$SKETCHINC\n 40\n1.0\n  9\n$FILLETRAD\n 40\n10.0\n  9\n$AUNITS\n 70\n0\n  9\n$AUPREC\n 70\n2\n  9\n$MENU\n  1\n.\n  9\n$ELEVATION\n 40\n0.0\n  9\n$PELEVATION\n 40\n0.0\n  9\n$THICKNESS\n 40\n0.0\n  9\n$LIMCHECK\n 70\n0\n  9\n$CHAMFERA\n 40\n0.0\n  9\n$CHAMFERB\n 40\n0.0\n  9\n$CHAMFERC\n 40\n0.0\n  9\n$CHAMFERD\n 40\n0.0\n  9\n$SKPOLY\n 70\n0\n  9\n$TDCREATE\n 40\n2461404.544803241\n  9\n$TDUCREATE\n 40\n2458532.153996898\n  9\n$TDUPDATE\n 40\n2461404.544803241\n  9\n$TDUUPDATE\n 40\n2458532.1544311\n  9\n$TDINDWG\n 40\n0.0\n  9\n$TDUSRTIMER\n 40\n0.0\n  9\n$USRTIMER\n 70\n1\n  9\n$ANGBASE\n 50\n0.0\n  9\n$ANGDIR\n 70\n0\n  9\n$PDMODE\n 70\n0\n  9\n$PDSIZE\n 40\n0.0\n  9\n$PLINEWID\n 40\n0.0\n  9\n$SPLFRAME\n 70\n0\n  9\n$SPLINETYPE\n 70\n6\n  9\n$SPLINESEGS\n 70\n8\n  9\n$HANDSEED\n  5\n3C\n  9\n$SURFTAB1\n 70\n6\n  9\n$SURFTAB2\n 70\n6\n  9\n$SURFTYPE\n 70\n6\n  9\n$SURFU\n 70\n6\n  9\n$SURFV\n 70\n6\n  9\n$UCSBASE\n  2\n\n  9\n$UCSNAME\n  2\n\n  9\n$UCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$UCSORTHOREF\n  2\n\n  9\n$UCSORTHOVIEW\n 70\n0\n  9\n$UCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSBASE\n  2\n\n  9\n$PUCSNAME\n  2\n\n  9\n$PUCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$PUCSORTHOREF\n  2\n\n  9\n$PUCSORTHOVIEW\n 70\n0\n  9\n$PUCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$USERI1\n 70\n0\n  9\n$USERI2\n 70\n0\n  9\n$USERI3\n 70\n0\n  9\n$USERI4\n 70\n0\n  9\n$USERI5\n 70\n0\n  9\n$USERR1\n 40\n0.0\n  9\n$USERR2\n 40\n0.0\n  9\n$USERR3\n 40\n0.0\n  9\n$USERR4\n 40\n0.0\n  9\n$USERR5\n 40\n0.0\n  9\n$WORLDVIEW\n 70\n1\n  9\n$SHADEDGE\n 70\n3\n  9\n$SHADEDIF\n 70\n70\n  9\n$TILEMODE\n 70\n1\n  9\n$MAXACTVP\n 70\n64\n  9\n$PINSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PLIMCHECK\n 70\n0\n  9\n$PEXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$PEXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$PLIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$PLIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$UNITMODE\n 70\n0\n  9\n$VISRETAIN\n 70\n1\n  9\n$PLINEGEN\n 70\n0\n  9\n$PSLTSCALE\n 70\n1\n  9\n$TREEDEPTH\n 70\n3020\n  9\n$CMLSTYLE\n  2\nStandard\n  9\n$CMLJUST\n 70\n0\n  9\n$CMLSCALE\n 40\n20.0\n  9\n$PROXYGRAPHICS\n 70\n1\n  9\n$MEASUREMENT\n 70\n1\n  9\n$CELWEIGHT\n370\n-1\n  9\n$ENDCAPS\n280\n0\n  9\n$JOINSTYLE\n280\n0\n  9\n$LWDISPLAY\n290\n0\n  9\n$INSUNITS\n 70\n4\n  9\n$HYPERLINKBASE\n  1\n\n  9\n$STYLESHEET\n  1\n\n  9\n$XEDIT\n290\n1\n  9\n$CEPSNTYPE\n380\n0\n  9\n$PSTYLEMODE\n290\n1\n  9\n$FINGERPRINTGUID\n  2\n{27E9C32E-A44E-43C7-84D1-3EC3C83CFC5C}\n  9\n$VERSIONGUID\n  2\n{8F395B38-FAFF-44E1-B2DB-7F3BE9EE19E8}\n  9\n$EXTNAMES\n290\n1\n  9\n$PSVPSCALE\n 40\n0.0\n  9\n$OLESTARTUP\n290\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nCLASSES\n  0\nCLASS\n  1\nACDBDICTIONARYWDFLT\n  2\nAcDbDictionaryWithDefault\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nSUN\n  2\nAcDbSun\n  3\nSCENEOE\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nVISUALSTYLE\n  2\nAcDbVisualStyle\n  3\nObjectDBX Classes\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nMATERIAL\n  2\nAcDbMaterial\n  3\nObjectDBX Classes\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nSCALE\n  2\nAcDbScale\n  3\nObjectDBX Classes\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nTABLESTYLE\n  2\nAcDbTableStyle\n  3\nObjectDBX Classes\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nMLEADERSTYLE\n  2\nAcDbMLeaderStyle\n  3\nACDB_MLEADERSTYLE_CLASS\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nDICTIONARYVAR\n  2\nAcDbDictionaryVar\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nCELLSTYLEMAP\n  2\nAcDbCellStyleMap\n  3\nObjectDBX Classes\n 90\n1152\n280\n0\n281\n0\n  0\nCLASS\n  1\nMENTALRAYRENDERSETTINGS\n  2\nAcDbMentalRayRenderSettings\n  3\nSCENEOE\n 90\n1024\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBDETAILVIEWSTYLE\n  2\nAcDbDetailViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBSECTIONVIEWSTYLE\n  2\nAcDbSectionViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n280\n0\n281\n0\n  0\nCLASS\n  1\nRASTERVARIABLES\n  2\nAcDbRasterVariables\n  3\nISM\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBPLACEHOLDER\n  2\nAcDbPlaceHolder\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nLAYOUT\n  2\nAcDbLayout\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nTABLES\n  0\nTABLE\n  2\nVPORT\n  5\n8\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nVPORT\n  5\n23\n330\n8\n100\nAcDbSymbolTableRecord\n100\nAcDbViewportTableRecord\n  2\n*Active\n 70\n0\n 10\n0.0\n 20\n0.0\n 11\n1.0\n 21\n1.0\n 12\n0.0\n 22\n0.0\n 13\n0.0\n 23\n0.0\n 14\n0.5\n 24\n0.5\n 15\n0.5\n 25\n0.5\n 16\n0.0\n 26\n0.0\n 36\n1.0\n 17\n0.0\n 27\n0.0\n 37\n0.0\n 40\n1000.0\n 41\n1.34\n 42\n50.0\n 43\n0.0\n 44\n0.0\n 50\n0.0\n 51\n0.0\n 71\n0\n 72\n1000\n 73\n1\n 74\n3\n 75\n0\n 76\n0\n 77\n0\n 78\n0\n281\n0\n 65\n0\n146\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLTYPE\n  5\n2\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nLTYPE\n  5\n24\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByBlock\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n25\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByLayer\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n26\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nContinuous\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLAYER\n  5\n1\n330\n0\n100\nAcDbSymbolTable\n 70\n12\n  0\nLAYER\n  5\n27\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\n0\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n28\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDefpoints\n 70\n0\n 62\n7\n  6\nContinuous\n290\n0\n370\n-3\n390\n13\n  0\nLAYER\n  5\n2F\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nSHEET\n 70\n0\n 62\n8\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n30\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nCUT_OUTLINE\n 70\n0\n 62\n1\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n31\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nPART\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n32\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nPOCKET\n 70\n0\n 62\n5\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n33\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nHINGE_DRILL\n 70\n0\n 62\n3\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n34\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nHINGE_BACK\n 70\n0\n 62\n6\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n35\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nTABS\n 70\n0\n 62\n3\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n36\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nLABEL\n 70\n0\n 62\n2\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n37\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nOFFCUT\n 70\n0\n 62\n4\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n38\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nSAW_CUT\n 70\n0\n 62\n1\n  6\nContinuous\n370\n-3\n390\n13\n  0\nENDTAB\n  0\nTABLE\n  2\nSTYLE\n  5\n5\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nSTYLE\n  5\n29\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n  2\nStandard\n 70\n0\n 40\n0.0\n 41\n1.0\n 50\n0.0\n 71\n0\n 42\n2.5\n  3\ntxt\n  4\n\n  0\nENDTAB\n  0\nTABLE\n  2\nVIEW\n  5\n7\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nUCS\n  5\n6\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nAPPID\n  5\n3\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nAPPID\n  5\n2A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nACAD\n 70\n0\n  0\nAPPID\n  5\n39\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nHATCHBACKGROUNDCOLOR\n 70\n0\n  0\nAPPID\n  5\n3A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nEZDXF\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nDIMSTYLE\n  5\n4\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n100\nAcDbDimStyleTable\n  0\nDIMSTYLE\n105\n2B\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n  2\nStandard\n 70\n0\n  3\n\n  4\n\n 40\n1.0\n 41\n2.5\n 42\n0.625\n 43\n3.75\n 44\n1.25\n 45\n0.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n140\n2.5\n141\n2.5\n142\n0.0\n143\n0.03937007874\n144\n1.0\n145\n0.0\n146\n1.0\n147\n0.625\n148\n0.0\n 71\n0\n 72\n0\n 73\n0\n 74\n0\n 75\n0\n 76\n0\n 77\n1\n 78\n8\n 79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n0\n177\n0\n178\n0\n179\n2\n271\n2\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n371\n-2\n372\n-2\n  0\nENDTAB\n  0\nTABLE\n  2\nBLOCK_RECORD\n  5\n9\n330\n0\n100\nAcDbSymbolTable\n 70\n2\n  0\nBLOCK_RECORD\n  5\n17\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Model_Space\n340\n1A\n  0\nBLOCK_RECORD\n  5\n1B\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Paper_Space\n340\n1E\n  0\nENDTAB\n  0\nENDSEC\n  0\nSECTION\n  2\nBLOCKS\n  0\nBLOCK\n  5\n18\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Model_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Model_Space\n  1\n\n  0\nENDBLK\n  5\n19\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nBLOCK\n  5\n1C\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Paper_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Paper_Space\n  1\n\n  0\nENDBLK\n  5\n1D\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nENDSEC\n  0\nSECTION\n  2\nENTITIES\n  0\nENDSEC\n  0\nSECTION\n  2\nOBJECTS\n  0\nDICTIONARY\n  5\nA\n330\n0\n100\nAcDbDictionary\n281\n1\n  3\nACAD_COLOR\n350\nB\n  3\nACAD_GROUP\n350\nC\n  3\nACAD_LAYOUT\n350\nD\n  3\nACAD_MATERIAL\n350\nE\n  3\nACAD_MLEADERSTYLE\n350\nF\n  3\nACAD_MLINESTYLE\n350\n10\n  3\nACAD_PLOTSETTINGS\n350\n11\n  3\nACAD_PLOTSTYLENAME\n350\n12\n  3\nACAD_SCALELIST\n350\n14\n  3\nACAD_TABLESTYLE\n350\n15\n  3\nACAD_VISUALSTYLE\n350\n16\n  3\nEZDXF_META\n350\n2D\n  0\nDICTIONARY\n  5\nB\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nC\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nD\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nModel\n350\n1A\n  3\nLayout1\n350\n1E\n  0\nDICTIONARY\n  5\nE\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nByBlock\n350\n1F\n  3\nByLayer\n350\n20\n  3\nGlobal\n350\n21\n  0\nDICTIONARY\n  5\nF\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n2C\n  0\nDICTIONARY\n  5\n10\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n22\n  0\nDICTIONARY\n  5\n11\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nACDBDICTIONARYWDFLT\n  5\n12\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nNormal\n350\n13\n100\nAcDbDictionaryWithDefault\n340\n13\n  0\nACDBPLACEHOLDER\n  5\n13\n330\n12\n  0\nDICTIONARY\n  5\n14\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n15\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n16\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nLAYOUT\n  5\n1A\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n1024\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nModel\n 70\n1\n 71\n0\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n17\n  0\nLAYOUT\n  5\n1E\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n0\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nLayout1\n 70\n1\n 71\n1\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n1B\n  0\nMATERIAL\n  5\n1F\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByBlock\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n20\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByLayer\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n21\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nGlobal\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMLINESTYLE\n  5\n22\n102\n{ACAD_REACTORS\n330\n10\n102\n}\n330\n10\n100\nAcDbMlineStyle\n  2\nStandard\n 70\n0\n  3\n\n 62\n256\n 51\n90.0\n 52\n90.0\n 71\n2\n 49\n0.5\n 62\n256\n  6\nBYLAYER\n 49\n-0.5\n 62\n256\n  6\nBYLAYER\n  0\nMLEADERSTYLE\n  5\n2C\n102\n{ACAD_REACTORS\n330\nF\n102\n}\n330\nF\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n 90\n2\n 40\n0.0\n 41\n0.0\n173\n1\n 91\n-1056964608\n 92\n-2\n290\n1\n 42\n2.0\n291\n1\n 43\n8.0\n  3\nStandard\n 44\n4.0\n300\n\n342\n29\n174\n1\n175\n1\n176\n0\n178\n1\n 93\n-1056964608\n 45\n4.0\n292\n0\n297\n0\n 46\n4.0\n 94\n-1056964608\n 47\n1.0\n 49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n  0\nDICTIONARY\n  5\n2D\n330\nA\n100\nAcDbDictionary\n280\n1\n281\n1\n  3\nCREATED_BY_EZDXF\n350\n2E\n  3\nWRITTEN_BY_EZDXF\n350\n3B\n  0\nDICTIONARYVAR\n  5\n2E\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-29T13:04:31.887532+00:00\n  0\nDICTIONARYVAR\n  5\n3B\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-29T13:04:31.888545+00:00\n  0\nENDSEC\n  0\nEOF\n";
+
+
 function dxfExport(result,S){
   let h=0x200; const H=()=>(h++).toString(16).toUpperCase(); const E=[]; const OWN='17';
   const f=v=>(Math.round(v*1000)/1000).toString();
@@ -343,9 +395,10 @@ function dxfExport(result,S){
   const rect=(x0,y0,x1,y1,layer)=>poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],layer);
   const circ=(x,y,r,layer)=>E.push('0','CIRCLE','5',H(),'330',OWN,'100','AcDbEntity','8',layer,'100','AcDbCircle','10',f(x),'20',f(y),'30','0','40',f(r));
   const text=(x,y,ht,t)=>E.push('0','TEXT','5',H(),'330',OWN,'100','AcDbEntity','8','LABEL','100','AcDbText','10',f(x),'20',f(y),'30','0','40',f(ht),'1',t,'100','AcDbText');
+  let oyAcc=0;
   result.sheets.forEach((sh,si)=>{
-    const oy=si*(S.sheetW+300);
-    rect(0,oy,S.sheetL,oy+S.sheetW,'SHEET'); text(0,oy+S.sheetW+40,40,'SHEET '+(si+1));
+    const oy=oyAcc; oyAcc+=sh.W+300;
+    rect(0,oy,sh.L,oy+sh.W,'SHEET'); text(0,oy+sh.W+40,40,'SHEET '+(si+1));
     sh.placed.forEach((pl,i)=>{
       const r=placedRect(pl), fe=partFeatures(pl.it,S), rad=S.d1/2;
       rect(r.x,oy+r.y,r.x+r.w,oy+r.y+r.h,'PART');
@@ -354,14 +407,17 @@ function dxfExport(result,S){
       fe.holes.forEach(hh=>{const p=mapUV(pl,hh.u,hh.v); circ(p.x,oy+p.y,hh.d/2,'HINGE_DRILL');});
       (fe.backHoles||[]).forEach(hh=>{const p=mapUV(pl,hh.u,hh.v); circ(p.x,oy+p.y,hh.d/2,'HINGE_BACK');});
       const ht=Math.max(15,Math.min(40,Math.min(r.w,r.h)/6));
-      text(r.x+10,oy+r.y+10,ht,'P'+(i+1)+' '+pl.it.L+'x'+pl.it.W);
+      text(r.x+10,oy+r.y+10,ht,(pl.it.code?String(pl.it.code).replace(/[^A-Za-z0-9_-]/g,'')+' ':'')+'P'+(i+1)+' '+pl.it.L+'x'+pl.it.W);
+    });
+    (sh.cuts||[]).forEach(k=>E.push('0','LINE','5',H(),'330',OWN,'100','AcDbEntity','8','SAW_CUT','100','AcDbLine','10',f(k.x1),'20',f(oy+k.y1),'30','0','11',f(k.x2),'21',f(oy+k.y2),'31','0'));
+    (sh.offcuts||[]).forEach(o=>{rect(o.x,oy+o.y,o.x+o.w,oy+o.y+o.h,'OFFCUT');
     });
   });
   let t=DXF_TPL.replace('ENTITIES\n  0\nENDSEC','ENTITIES\n'+E.map((v,k)=>k%2===0?(v.length<3?' '.repeat(3-v.length)+v:v):v).join('\n')+'\n  0\nENDSEC');
   t=t.replace(/(\$HANDSEED\n  5\n)[0-9A-F]+/,'$1'+h.toString(16).toUpperCase());
   return t;
 }
-/* DXF import: returns [{name,L,W}] */
+
 function dxfParse(txt){
   const ln=txt.split(/\r?\n/); const pairs=[]; for(let i=0;i+1<ln.length;i+=2) pairs.push([parseInt(ln[i].trim()),ln[i+1].trim()]);
   let unit=1; for(let i=0;i<pairs.length;i++){ if(pairs[i][1]==='$INSUNITS'&&pairs[i+1]){ if(pairs[i+1][1]==='1') unit=25.4; else if(pairs[i+1][1]==='5') unit=10; else if(pairs[i+1][1]==='6') unit=1000; } }
@@ -398,184 +454,278 @@ function dxfParse(txt){
   return outer.map(sh=>{const a=(sh.x1-sh.x0)*unit,b=(sh.y1-sh.y0)*unit; return {name:sh.layer,L:Math.round(Math.max(a,b)*10)/10,W:Math.round(Math.min(a,b)*10)/10};}).filter(p=>p.L>1&&p.W>1);
 }
 
-if(typeof module!=='undefined'){module.exports={dxfExport,dxfParse,gcodeDoorBack,packSheets,gcodeSheet,partFeatures,mapUV,placedRect,hingeCount};}
+if(typeof module!=='undefined'){module.exports={packSheets,gcodeSheet,gcodeDoorBack,partFeatures,mapUV,placedRect,hingeCount,dxfExport,dxfParse};}
 </script>
 <script>
 /* ===== UI ===== */
 if(typeof document!=='undefined'){
 const $=id=>document.getElementById(id);
-const LS='cutmaster_v1';
+const LS='cutmaster_v1', ARCH='cutmaster_archive';
 const TYPES={body:'بدنه',door:'درب',drawer:'کشو'};
-let parts=[], result=null, cur=0;
-
-document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
-  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
-  if(b.dataset.s==='nest') run();
-});
-
-const NUMS=['sheetL','sheetW','thick','margin','gap','over','tabH','tabL','tabA','inset','pdepth','pover','hEdge','hEnd','hDepth','safeZ'];
 const TTYPES=['فرز تخت','فرز کامپرشن (Up/Down)','فرز سرگرد','فرز V','مته','مته لولا (فورستنر)'];
+let parts=[], stock=[{name:'MDF 16 میل',L:3660,W:1830,qty:50}], result=null, cur=0, projName='';
 let tools=[{t:1,name:'فرز تخت ۶ برش',type:'فرز کامپرشن (Up/Down)',d:6,rpm:18000,feed:6000,plunge:1500,step:8},
  {t:2,name:'فرز تخت ۶ کف‌تراشی',type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:5},
  {t:3,name:'مته لولا ۳۵',type:'مته لولا (فورستنر)',d:35,rpm:6000,feed:3000,plunge:1200,step:13}];
 let ops={cut:1,pocket:2,hinge:3};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.s));
+function show(id){
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.s===id));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+id));
+  if(id==='nest'||id==='report'){ if(!result) run(); if(id==='report') buildReport(); else draw(); }
+  if(id==='arch') renderArch();
+  window.scrollTo(0,0);
+}
+
+const NUMS=['thick','margin','gap','kerf','trim','minOff','over','tabH','tabL','tabA','inset','pdepth','pover','hEdge','hEnd','hDepth','safeZ'];
+const SELS=['mode','climb','ext','rotAll'], CHKS=['backHinge','tabs','g43'];
 function toolByT(t){return tools.find(x=>x.t==t)||tools[0];}
-function renderTools(){
-  const box=$('tlist'); box.innerHTML='';
-  tools.forEach((t,i)=>{const d=document.createElement('div'); d.className='pc';
-    d.innerHTML=`<span class="num">T${t.t}</span>
-<label class="nm">نام<input value="${String(t.name).replace(/"/g,'&quot;')}" data-k="name"></label>
-<label>شماره T<input type="number" inputmode="numeric" value="${t.t}" data-k="t"></label>
-<label>قطر mm<input type="number" inputmode="decimal" value="${t.d}" data-k="d"></label>
-<label>دور rpm<input type="number" inputmode="numeric" value="${t.rpm}" data-k="rpm"></label>
-<label class="nm">نوع<select data-k="type">${TTYPES.map(x=>`<option${x===t.type?' selected':''}>${x}</option>`).join('')}</select></label>
-<label>پیشروی mm/min<input type="number" inputmode="numeric" value="${t.feed}" data-k="feed"></label>
-<label>فرورفتن mm/min<input type="number" inputmode="numeric" value="${t.plunge}" data-k="plunge"></label>
-<label>عمق هر پاس mm<input type="number" inputmode="decimal" value="${t.step}" data-k="step"></label>
-<div class="r2"><button class="btn x del" data-del="${i}">✕ حذف تیغ</button></div>`;
-    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; t[k]=k==='name'||k==='type'?el.value:(parseFloat(el.value)||0); if(k==='t'||k==='name'||k==='d'){renderTools();} fillOps(); save(); result=null;});
-    d.querySelector('[data-del]').onclick=()=>{if(tools.length<2)return alert('حداقل یک تیغ لازم است'); tools.splice(i,1); renderTools(); fillOps(); save(); result=null;};
-    box.appendChild(d);});
-  fillOps();
-}
-function fillOps(){
-  [['opCut','cut'],['opPocket','pocket'],['opHinge','hinge']].forEach(([id,k])=>{const el=$(id); el.innerHTML=tools.map(t=>`<option value="${t.t}"${t.t==ops[k]?' selected':''}>T${t.t} · ${t.name} · Ø${t.d}</option>`).join(''); if(!tools.some(t=>t.t==ops[k])){ops[k]=tools[0].t; el.value=ops[k];}});
-}
 function settings(){
   const S={}; NUMS.forEach(k=>S[k]=parseFloat($(k).value)||0);
+  S.mode=$('mode').value; S.climb=$('climb').value==='1'; S.rotAll=$('rotAll').value==='1'; S.ext=$('ext').value;
+  CHKS.forEach(k=>S[k]=$(k).checked);
   const tc=toolByT(ops.cut),tp=toolByT(ops.pocket),th=toolByT(ops.hinge);
-  Object.assign(S,{t1:tc.t,d1:tc.d,s1:tc.rpm,f1:tc.feed,fz:tc.plunge,step1:tc.step||8, t2:tp.t,d2:tp.d,s2:tp.rpm,f2:tp.feed,pstep:tp.step||5, t3:th.t,d3:th.d,s3:th.rpm,f3:th.plunge});
-  S.climb=$('climb').value==='1'; S.tabs=$('tabs').checked; S.backHinge=$('backHinge').checked; S.g43=$('g43').checked; S.rotAll=$('rotAll').value==='1'; S.ext=$('ext').value;
+  Object.assign(S,{t1:tc.t,d1:tc.d,s1:tc.rpm,f1:tc.feed,fz:tc.plunge,step1:tc.step||8,t2:tp.t,d2:tp.d,s2:tp.rpm,f2:tp.feed,pstep:tp.step||5,t3:th.t,d3:th.d,s3:th.rpm,f3:th.plunge});
   return S;
 }
-function save(){const s={}; NUMS.forEach(k=>s[k]=$(k).value); ['climb','rotAll','ext'].forEach(k=>s[k]=$(k).value); s.tabs=$('tabs').checked; s.g43=$('g43').checked; s.backHinge=$('backHinge').checked; localStorage.setItem(LS,JSON.stringify({parts,s,tools,ops}));}
-function projectObj(){save(); return Object.assign({app:'cutmaster',v:2},JSON.parse(localStorage.getItem(LS)));}
-function applyProject(d){ parts=d.parts||[]; if(d.tools&&d.tools.length) tools=d.tools; if(d.ops) ops=d.ops; const s=d.s||{}; Object.keys(s).forEach(k=>{const el=$(k); if(!el)return; if(el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k];}); }
+function snapshot(){const s={}; NUMS.concat(SELS).forEach(k=>s[k]=$(k).value); CHKS.forEach(k=>s[k]=$(k).checked); return {app:'cutmaster',v:3,name:projName,parts,stock,tools,ops,s};}
+function save(){localStorage.setItem(LS,JSON.stringify(snapshot()));}
+function applyProject(d){
+  parts=d.parts||[]; if(d.stock&&d.stock.length) stock=d.stock; if(d.tools&&d.tools.length) tools=d.tools; if(d.ops) ops=d.ops; projName=d.name||'';
+  const s=d.s||{}; if(!d.stock&&s.sheetL) stock=[{name:'ورق',L:+s.sheetL,W:+s.sheetW||1830,qty:50}];
+  Object.keys(s).forEach(k=>{const el=$(k); if(!el)return; if(el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k];});
+  $('pname').value=projName; modeUI();
+}
 function load(){try{const d=JSON.parse(localStorage.getItem(LS)||'null'); if(!d)return false; applyProject(d); return true;}catch(e){return false;}}
+function dirty(){save(); result=null; updStats();}
 
+/* ---- stock panels ---- */
+function renderStock(){
+  const box=$('slist'); box.innerHTML='';
+  stock.forEach((p,i)=>{const d=document.createElement('div'); d.className='pc s';
+    d.innerHTML=`<label class="nm">شرح<input value="${esc(p.name)}" data-k="name"></label>
+<label>طول<input type="number" inputmode="decimal" value="${p.L}" data-k="L"></label>
+<label>عرض<input type="number" inputmode="decimal" value="${p.W}" data-k="W"></label>
+<label>تعداد<input type="number" inputmode="numeric" value="${p.qty}" data-k="qty"></label>
+<button class="btn x" data-del="${i}" title="حذف">✕</button>`;
+    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; p[k]=k==='name'?el.value:(parseFloat(el.value)||0); dirty();});
+    d.querySelector('[data-del]').onclick=()=>{stock.splice(i,1); renderStock(); dirty();};
+    box.appendChild(d);});
+  $('stockHead').textContent=`ورق‌ها (${fmt(stock.reduce((a,s)=>a+(+s.qty||0),0))})`;
+}
+$('addS').onclick=()=>{const l=stock[stock.length-1]||{L:3660,W:1830}; stock.push({name:'ورق',L:l.L,W:l.W,qty:1}); renderStock(); dirty();};
+
+/* ---- parts ---- */
 function defaults(type){return type==='door'?{hinge:'right',pocket:true}:type==='drawer'?{hinge:'none',pocket:true}:{hinge:'none',pocket:false};}
-function addPart(p){const t=p.type||'body'; parts.push(Object.assign({name:'قطعه',L:600,W:400,qty:1,type:t,rot:true},defaults(t),p)); }
-
+function addPart(p){const t=p.type||'body'; parts.push(Object.assign({code:'',name:'قطعه',L:600,W:400,qty:1,type:t,rot:true},defaults(t),p));}
 function render(){
   const box=$('plist'); box.innerHTML='';
-  if(!parts.length) box.innerHTML='<p class="note">هنوز قطعه‌ای نیست.</p>';
+  if(!parts.length) box.innerHTML='<p class="note">هنوز قطعه‌ای نیست. «➕ قطعه» یا «نمونه کابینت» را بزنید.</p>';
   parts.forEach((p,i)=>{
     const d=document.createElement('div'); d.className='pc';
     d.innerHTML=`<span class="num">${i+1}</span>
-<label class="nm">نام<input value="${String(p.name).replace(/"/g,'&quot;')}" data-k="name"></label>
-<label>طول mm<input type="number" inputmode="decimal" value="${p.L}" data-k="L"></label>
-<label>عرض mm<input type="number" inputmode="decimal" value="${p.W}" data-k="W"></label>
+<label>کد<input value="${esc(p.code)}" data-k="code" placeholder="A1"></label>
+<label class="nm2">نام<input value="${esc(p.name)}" data-k="name"></label>
+<label>طول<input type="number" inputmode="decimal" value="${p.L}" data-k="L"></label>
+<label>عرض<input type="number" inputmode="decimal" value="${p.W}" data-k="W"></label>
 <label>تعداد<input type="number" inputmode="numeric" value="${p.qty}" data-k="qty"></label>
 <div class="r2">
 <label>نوع<select data-k="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${p.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
 ${p.type==='door'?`<label>لولا<select data-k="hinge"><option value="none">ندارد</option><option value="right"${p.hinge==='right'?' selected':''}>راست</option><option value="left"${p.hinge==='left'?' selected':''}>چپ</option></select></label>`:''}
 ${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.pocket?' checked':''}> کف‌تراشی</label>`:''}
-<label class="chk"><input type="checkbox" data-k="rot"${p.rot?' checked':''}> اجازه چرخش</label>
-<button class="btn x del" data-del="${i}">✕ حذف</button></div>`;
+<label class="chk"><input type="checkbox" data-k="rot"${p.rot?' checked':''}> چرخش</label>
+<button class="btn x del" data-dup="${i}" title="تکثیر">⧉</button><button class="btn x" data-del="${i}" title="حذف">✕</button></div>`;
     d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{
       const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:el.value;
       if(['L','W','qty'].includes(k)) v=parseFloat(v)||0;
-      p[k]=v; if(k==='type'){Object.assign(p,defaults(v)); render();} save(); result=null;
+      p[k]=v; if(k==='type'){Object.assign(p,defaults(v)); render();} dirty();
     });
-    d.querySelector('[data-del]').onclick=()=>{parts.splice(i,1);render();save();result=null;};
+    d.querySelector('[data-del]').onclick=()=>{parts.splice(i,1);render();dirty();};
+    d.querySelector('[data-dup]').onclick=()=>{parts.splice(i+1,0,JSON.parse(JSON.stringify(p)));render();dirty();};
     box.appendChild(d);
   });
+  $('partsHead').textContent=`قطعات (${fmt(parts.reduce((a,p)=>a+(Math.round(p.qty)||0),0))})`;
 }
-
-$('addP').onclick=()=>{addPart({});render();save();};
-$('clearP').onclick=()=>{if(confirm('همه قطعات پاک شود؟')){parts=[];render();save();}};
+$('addP').onclick=()=>{addPart({});render();dirty(); const l=$('plist').lastElementChild; if(l) l.scrollIntoView({block:'center'});};
+$('clearP').onclick=()=>{if(confirm('همه قطعات پاک شود؟')){parts=[];render();dirty();}};
 $('sample').onclick=()=>{
-  [['بدنه کناری',720,560,2,'body'],['کف و سقف',768,560,2,'body'],['طبقه',766,540,1,'body'],['پشت‌بند',768,100,2,'body'],
-   ['درب',716,397,2,'door'],['جلوی کشو',196,796,1,'drawer']].forEach(a=>addPart({name:a[0],L:a[1],W:a[2],qty:a[3],type:a[4]}));
-  parts.filter(p=>p.type==='door').forEach((p,i)=>{}); render();save();
+  [['S1','بدنه کناری',720,560,2,'body'],['S2','کف و سقف',768,560,2,'body'],['S3','طبقه',766,540,1,'body'],['S4','پشت‌بند',768,100,2,'body'],
+   ['D1','درب',716,397,2,'door'],['K1','جلوی کشو',196,796,1,'drawer']].forEach(a=>addPart({code:a[0],name:a[1],L:a[2],W:a[3],qty:a[4],type:a[5]}));
+  render();dirty();
 };
 $('doPaste').onclick=()=>{
   const map={'بدنه':'body','درب':'door','در':'door','کشو':'drawer'};
-  $('paste').value.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+  let n=0; $('paste').value.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
     const a=l.split(/[,،\t;]+/).map(s=>s.trim()); if(a.length<3)return;
     const L=parseFloat(a[1]),W=parseFloat(a[2]); if(!L||!W)return;
-    addPart({name:a[0]||'قطعه',L,W,qty:parseInt(a[3])||1,type:map[a[4]]||'body'});
+    addPart({name:a[0]||'قطعه',L,W,qty:parseInt(a[3])||1,type:map[a[4]]||'body'}); n++;
   });
-  $('paste').value=''; render(); save();
+  $('paste').value=''; render(); dirty(); alert(n+' ردیف اضافه شد');
 };
-NUMS.concat(['backHinge','climb','tabs','g43','rotAll','ext']).forEach(k=>$(k).addEventListener('change',()=>{save();result=null;}));
-[['opCut','cut'],['opPocket','pocket'],['opHinge','hinge']].forEach(([id,k])=>$(id).addEventListener('change',()=>{ops[k]=parseFloat($(id).value); save(); result=null;}));
-$('addT').onclick=()=>{const n=Math.max(0,...tools.map(t=>t.t))+1; tools.push({t:n,name:'تیغ '+n,type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:6}); renderTools(); save();};
-$('expJ').onclick=()=>dlText(JSON.stringify(projectObj(),null,1),'cutmaster-project.json');
-$('impJ').onchange=e=>{const f=e.target.files[0]; if(!f)return; f.text().then(t=>{try{const d=JSON.parse(t); if(!d.parts)throw 0; applyProject(d); render(); renderTools(); save(); result=null; alert('پروژه وارد شد');}catch(x){alert('فایل پروژه معتبر نیست');} e.target.value='';});};
-$('expD').onclick=()=>{run(); if(!result||!result.sheets.length)return alert('اول قطعه وارد کنید'); dlText(dxfExport(result,result.S),'cutmaster-R2000.dxf');};
+
+/* ---- tools ---- */
+function renderTools(){
+  const box=$('tlist'); box.innerHTML='';
+  tools.forEach((t,i)=>{const d=document.createElement('div'); d.className='pc';
+    d.innerHTML=`<span class="num">T${t.t}</span>
+<label class="nm">نام<input value="${esc(t.name)}" data-k="name"></label>
+<label>شماره T<input type="number" inputmode="numeric" value="${t.t}" data-k="t"></label>
+<label>قطر mm<input type="number" inputmode="decimal" value="${t.d}" data-k="d"></label>
+<label>دور rpm<input type="number" inputmode="numeric" value="${t.rpm}" data-k="rpm"></label>
+<label class="nm">نوع<select data-k="type">${TTYPES.map(x=>`<option${x===t.type?' selected':''}>${x}</option>`).join('')}</select></label>
+<label>پیشروی<input type="number" inputmode="numeric" value="${t.feed}" data-k="feed"></label>
+<label>فرورفتن<input type="number" inputmode="numeric" value="${t.plunge}" data-k="plunge"></label>
+<label>عمق پاس<input type="number" inputmode="decimal" value="${t.step}" data-k="step"></label>
+<div class="r2"><button class="btn x del" data-del="${i}">✕ حذف تیغ</button></div>`;
+    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; t[k]=k==='name'||k==='type'?el.value:(parseFloat(el.value)||0); if(k==='t') renderTools(); fillOps(); dirty();});
+    d.querySelector('[data-del]').onclick=()=>{if(tools.length<2)return alert('حداقل یک تیغ لازم است'); tools.splice(i,1); renderTools(); dirty();};
+    box.appendChild(d);});
+  fillOps();
+}
+function fillOps(){
+  [['opCut','cut'],['opPocket','pocket'],['opHinge','hinge']].forEach(([id,k])=>{const el=$(id); if(!tools.some(t=>t.t==ops[k])) ops[k]=tools[0].t;
+    el.innerHTML=tools.map(t=>`<option value="${t.t}"${t.t==ops[k]?' selected':''}>T${t.t} · ${esc(t.name)} · Ø${t.d}</option>`).join('');});
+}
+$('addT').onclick=()=>{const n=Math.max(0,...tools.map(t=>t.t))+1; tools.push({t:n,name:'تیغ '+n,type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:6}); renderTools(); dirty();};
+[['opCut','cut'],['opPocket','pocket'],['opHinge','hinge']].forEach(([id,k])=>$(id).addEventListener('change',()=>{ops[k]=parseFloat($(id).value); dirty();}));
+function modeUI(){const saw=$('mode').value==='saw'; document.querySelectorAll('.cnc').forEach(e=>e.style.display=saw?'none':''); document.querySelectorAll('.saw').forEach(e=>e.style.display=saw?'':'none');}
+NUMS.concat(SELS,CHKS).forEach(k=>$(k).addEventListener('change',()=>{if(k==='mode')modeUI(); dirty();}));
+$('pname').onchange=()=>{projName=$('pname').value.trim(); save();};
+
+/* ---- run / stats ---- */
+function expand(S){const items=[]; parts.forEach((p,pi)=>{const q=Math.max(0,Math.round(p.qty)); for(let k=0;k<q;k++) items.push(Object.assign({},p,{rot:p.rot&&S.rotAll,pid:pi,name:(p.name||'P')+(q>1?' #'+(k+1):'')}));}); return items;}
+function run(){
+  const S=settings(); const items=expand(S); const warns=[];
+  parts.forEach(p=>{
+    if(S.mode!=='saw'&&p.pocket&&p.type!=='body'&&(p.L-2*S.inset<S.d2*1.5||p.W-2*S.inset<S.d2*1.5)) warns.push(`«${p.name}» برای کف‌تراشی با حاشیه ${S.inset} کوچک است.`);
+  });
+  if(S.mode!=='saw'&&S.gap<S.d1) warns.push(`فاصله بین قطعات (${S.gap}) از قطر تیغ برش (${S.d1}) کمتر است؛ مسیر برش‌ها روی هم می‌افتد.`);
+  if(!items.length){result=null; $('warns').innerHTML=''; $('sheetBtns').innerHTML=''; clearCv(); updStats(); return;}
+  result=packSheets(items,S,stock); result.S=S; result.items=items;
+  const miss={}; result.unplaced.forEach(u=>{const k=`${u.name.replace(/ #\d+$/,'')} (${u.L}×${u.W})`; miss[k]=(miss[k]||0)+1;});
+  Object.entries(miss).forEach(([k,n])=>warns.push(`${n} عدد ${k} جا نشد (ورق کافی یا بزرگ‌تر لازم است).`));
+  $('warns').innerHTML=warns.map(w=>'⚠️ '+esc(w)).join('<br>');
+  const sb=$('sheetBtns'); sb.innerHTML='';
+  result.sheets.forEach((s,i)=>{const b=document.createElement('button'); b.className='btn o'; b.textContent=`ورق ${i+1} · ${fmt(s.yield.toFixed(0))}٪`; b.onclick=()=>{cur=i;draw();}; sb.appendChild(b);});
+  cur=Math.max(0,Math.min(cur,result.sheets.length-1));
+  updStats(); draw(); backFiles();
+}
+function updStats(){
+  const S=settings(); const items=expand(S); const tot=items.length;
+  const r=result; const used=r?tot-r.unplaced.length:0, sh=r?r.sheets.length:0, area=r?r.sheets.reduce((a,s)=>a+s.usedArea,0):0, sa=r?r.sheets.reduce((a,s)=>a+s.L*s.W,0):0;
+  const off=r?r.sheets.reduce((a,s)=>a+s.offcuts.length,0):0;
+  const cutLen=r&&S.mode==='saw'?r.sheets.reduce((a,s)=>a+s.cuts.reduce((b,c)=>b+Math.hypot(c.x2-c.x1,c.y2-c.y1),0),0):0;
+  const rows=[['قطعات در لیست',fmt(tot)],['قطعات چیده‌شده',r?fmt(used):'—'],['ورق مصرفی',r?fmt(sh):'—'],['مساحت قطعات',r?fmt((area/1e6).toFixed(2))+' م²':'—'],['بازدهی میانگین',r&&sa?fmt((area/sa*100).toFixed(1))+'٪':'—'],['ضایعات قابل استفاده',r?fmt(off)+' تکه':'—']];
+  if(S.mode==='saw'&&r) rows.push(['طول کل برش اره',fmt((cutLen/1000).toFixed(1))+' متر']);
+  const html=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  document.querySelectorAll('.stats').forEach(e=>e.innerHTML=html);
+}
+$('run').onclick=run; $('run2').onclick=()=>{run(); show('nest');};
+
+/* ---- drawing ---- */
+function clearCv(){const c=$('cv').getContext('2d'); c.clearRect(0,0,$('cv').width,$('cv').height);}
+function drawSheet(cv,sh,S,opt){
+  opt=opt||{}; const c=cv.getContext('2d');
+  const pad=24, sc=Math.min((cv.width-2*pad)/sh.L,1e9); cv.height=Math.round(sh.W*sc+2*pad+(opt.dims?16:0));
+  const X=x=>pad+x*sc, Y=y=>cv.height-pad-y*sc;
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+  c.fillStyle='#efe6d8';c.strokeStyle='#8a7a66';c.lineWidth=2;c.fillRect(X(0),Y(sh.W),sh.L*sc,sh.W*sc);c.strokeRect(X(0),Y(sh.W),sh.L*sc,sh.W*sc);
+  (sh.offcuts||[]).forEach(o=>{c.fillStyle='rgba(46,125,50,.13)';c.strokeStyle='#2e7d32';c.setLineDash([6,4]);c.fillRect(X(o.x),Y(o.y+o.h),o.w*sc,o.h*sc);c.strokeRect(X(o.x),Y(o.y+o.h),o.w*sc,o.h*sc);c.setLineDash([]);
+    const fs=Math.max(12,Math.min(26,o.w*sc/8,o.h*sc/2.5)); c.fillStyle='#2e7d32';c.font=`${fs}px Tahoma`;c.textAlign='center';c.fillText(`${o.w}×${o.h}`,X(o.x+o.w/2),Y(o.y+o.h/2)+fs/3);});
+  sh.placed.forEach((pl,i)=>{
+    const r=placedRect(pl), f=partFeatures(pl.it,S);
+    c.fillStyle='#f6d7b8';c.strokeStyle='#b5651d';c.lineWidth=1.5;c.fillRect(X(r.x),Y(r.y+r.h),r.w*sc,r.h*sc);c.strokeRect(X(r.x),Y(r.y+r.h),r.w*sc,r.h*sc);
+    if(S.mode!=='saw'){
+      if(f.pocket){const a=mapUV(pl,f.pocket.u0,f.pocket.v0),b=mapUV(pl,f.pocket.u1,f.pocket.v1);const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);c.fillStyle='#9fc9e8';c.fillRect(X(x0),Y(y1),(x1-x0)*sc,(y1-y0)*sc);}
+      c.strokeStyle='#c0392b';c.setLineDash([3,3]);(f.backHoles||[]).forEach(h=>{const p=mapUV(pl,h.u,h.v);c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(2,h.d/2*sc),0,7);c.stroke();});c.setLineDash([]);
+      c.fillStyle='#c0392b';f.holes.forEach(h=>{const p=mapUV(pl,h.u,h.v);c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(2,h.d/2*sc),0,7);c.fill();});
+    }
+    const fs=Math.max(12,Math.min(30,r.w*sc/6,r.h*sc/3));
+    c.fillStyle='#14202b';c.font=`bold ${fs}px Tahoma`;c.textAlign='center';
+    c.fillText(pl.it.code?pl.it.code:String(i+1),X(r.x+r.w/2),Y(r.y+r.h/2)-2);
+    c.font=`${fs*0.8}px Tahoma`;c.fillStyle='#5b6b78';c.fillText(`${pl.it.L}×${pl.it.W}${pl.rot?' ↻':''}`,X(r.x+r.w/2),Y(r.y+r.h/2)+fs*0.95);
+  });
+  if(S.mode==='saw'){c.strokeStyle='#c0392b';c.lineWidth=1.2;(sh.cuts||[]).forEach(k=>{c.beginPath();c.moveTo(X(k.x1),Y(k.y1));c.lineTo(X(k.x2),Y(k.y2));c.stroke();});}
+  c.fillStyle='#c0392b';c.beginPath();c.arc(X(0),Y(0),5,0,7);c.fill();
+  c.fillStyle='#14202b';c.font='bold 16px Tahoma';c.textAlign='left';c.fillText(`${sh.L}×${sh.W}`,X(0),Y(sh.W)-6);
+}
+function draw(){
+  if(!result||!result.sheets.length){clearCv(); $('plegend').innerHTML=''; return;}
+  const S=result.S, sh=result.sheets[cur];
+  drawSheet($('cv'),sh,S);
+  $('plegend').innerHTML=`<b>ورق ${cur+1}</b> · ${esc(sh.name)} ${sh.L}×${sh.W} · بازدهی ${fmt(sh.yield.toFixed(1))}٪<br>`+sh.placed.map((pl,i)=>`<b>${esc(pl.it.code||i+1)}</b> ${esc(pl.it.name)} (${pl.it.L}×${pl.it.W})`).join(' · ')+(sh.offcuts.length?`<br>ضایعات: `+sh.offcuts.map(o=>`${o.w}×${o.h}`).join('، '):'');
+  document.querySelectorAll('#sheetBtns button').forEach((b,i)=>b.className=i===cur?'btn':'btn o');
+  $('cncBox').style.display=S.mode==='saw'?'none':'';
+  if($('gview').style.display!=='none') $('gview').textContent=gcodeSheet(sh,S,cur,result.sheets.length);
+}
+$('addOff').onclick=()=>{
+  if(!result) run(); if(!result) return; let n=0;
+  result.sheets.forEach(sh=>sh.offcuts.forEach(o=>{const L=Math.max(o.w,o.h),W=Math.min(o.w,o.h); const ex=stock.find(s=>s.L===L&&s.W===W&&/ضایعات/.test(s.name)); if(ex) ex.qty++; else stock.push({name:'ضایعات '+(sh.name||''),L,W,qty:1}); n++;}));
+  renderStock(); save(); alert(n? n+' تکه ضایعات به لیست ورق‌ها اضافه شد' : 'ضایعات قابل استفاده‌ای نیست');
+};
+
+/* ---- files ---- */
+function dlText(txt,name){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt.replace(/\r?\n/g,'\r\n')],{type:'text/plain'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
+function download(i){const S=result.S; dlText(gcodeSheet(result.sheets[i],S,i,result.sheets.length),`${fileBase()}-sheet${i+1}.${S.ext}`);}
+function fileBase(){return (projName||'cutmaster').replace(/[\\/:*?"<>|\s]+/g,'-');}
+$('dl').onclick=()=>{if(!result)run(); if(result&&result.sheets.length) download(cur);};
+$('dlAll').onclick=()=>{if(!result)run(); if(!result)return; result.sheets.forEach((s,i)=>setTimeout(()=>download(i),i*800));};
+$('showG').onclick=()=>{const g=$('gview'); g.style.display=g.style.display==='none'?'block':'none'; if(!result)run(); draw();};
+function backFiles(){
+  const S=result.S; const groups={}; if(S.mode!=='saw') parts.forEach(p=>{const f=partFeatures(p,S); if(f.backHoles&&f.backHoles.length&&p.qty>0){const k=[p.L,p.W,p.hinge].join('|'); (groups[k]=groups[k]||{p,qty:0}).qty+=Math.round(p.qty);}});
+  const bl=$('backList'); bl.innerHTML=''; const keys=Object.keys(groups); $('backCard').style.display=keys.length?'block':'none';
+  keys.forEach((k,i)=>{const {p,qty}=groups[k]; const b=document.createElement('button'); b.className='btn g';
+    b.textContent=`⬇️ ${p.name} ${p.L}×${p.W} لولا ${p.hinge==='left'?'چپ':'راست'} (${qty} عدد)`;
+    b.onclick=()=>dlText(gcodeDoorBack(p,S,'D'+(i+1)),`${fileBase()}-door${i+1}-back-${p.L}x${p.W}.${S.ext}`); bl.appendChild(b);});
+}
+$('expJ').onclick=()=>dlText(JSON.stringify(snapshot(),null,1),fileBase()+'.json');
+$('impJ').onchange=e=>{const f=e.target.files[0]; if(!f)return; f.text().then(t=>{try{const d=JSON.parse(t); if(!d.parts)throw 0; applyProject(d); renderAll(); dirty(); alert('پروژه وارد شد');}catch(x){alert('فایل پروژه معتبر نیست');} e.target.value='';});};
+$('expD').onclick=()=>{run(); if(!result||!result.sheets.length)return alert('اول قطعه وارد کنید'); dlText(dxfExport(result,result.S),fileBase()+'-R2000.dxf');};
+$('expCsv').onclick=()=>{const rows=[['code','name','length','width','qty','type','hinge','pocket','rotate']].concat(parts.map(p=>[p.code,p.name,p.L,p.W,p.qty,p.type,p.hinge,p.pocket?1:0,p.rot?1:0])); dlText('\ufeff'+rows.map(r=>r.map(v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':v).join(',')).join('\n'),fileBase()+'-parts.csv');};
 $('impD').onchange=e=>{const f=e.target.files[0]; if(!f)return; f.text().then(t=>{let ps=[]; try{ps=dxfParse(t);}catch(x){} e.target.value='';
   if(!ps.length){$('impMsg').innerHTML='<span class="warn">شکل بسته‌ای پیدا نشد. فایل باید DXF متنی (ASCII) باشد.</span>';return;}
   const g={}; ps.forEach(p=>{const k=p.L+'x'+p.W; (g[k]=g[k]||{n:p.name,L:p.L,W:p.W,q:0}).q++;});
   Object.values(g).forEach((x,i)=>addPart({name:(x.n&&x.n!=='0'?x.n:'DXF')+' '+(i+1),L:x.L,W:x.W,qty:x.q,type:'body'}));
-  render(); save(); result=null; $('impMsg').innerHTML=`<span class="ok">${ps.length} قطعه (${Object.keys(g).length} اندازه) به لیست اضافه شد. نوع قطعه‌ها را در لیست تنظیم کنید.</span>`;});};
-$('impC').onchange=e=>{e.target.value=''; $('impMsg').innerHTML='<span class="warn">فایل CDR (کورل) فرمت بسته و اختصاصی است و در مرورگر خوانده نمی‌شود. در CorelDRAW از منوی File ← Export، نوع فایل را DXF (نسخه 2000 یا R12) بگذارید و همان را اینجا وارد کنید.</span>';};
+  render(); dirty(); $('impMsg').innerHTML=`<span class="ok">${ps.length} قطعه (${Object.keys(g).length} اندازه) به لیست اضافه شد.</span>`;});};
+$('impC').onchange=e=>{e.target.value=''; $('impMsg').innerHTML='<span class="warn">فایل CDR (کورل) فرمت بسته و اختصاصی است و در مرورگر خوانده نمی‌شود. در CorelDRAW از File ← Export نوع فایل را DXF بگذارید و همان را وارد کنید.</span>';};
 
-function run(){
-  const S=settings(); const items=[]; const warns=[];
-  parts.forEach((p,pi)=>{for(let q=0;q<Math.max(0,Math.round(p.qty));q++) items.push(Object.assign({},p,{rot:p.rot&&S.rotAll,pid:pi,name:(p.name||'P')+(p.qty>1?' #'+(q+1):'')}));
-    if(p.pocket&&p.type!=='body'&&(p.L-2*S.inset<S.d2*1.5||p.W-2*S.inset<S.d2*1.5)) warns.push(`«${p.name}» برای کف‌تراشی با حاشیه ${S.inset} کوچک است؛ کف‌تراشی نمی‌شود.`);
-    if(p.type==='door'&&p.hinge!=='none'&&p.L<2*S.hEnd+40) warns.push(`«${p.name}» برای لولا کوتاه است.`);
+/* ---- report ---- */
+function buildReport(){
+  const box=$('rep'); if(!result||!result.sheets.length){box.innerHTML='<p class="note">اول قطعه وارد و چیدمان را محاسبه کنید.</p>';return;}
+  const S=result.S; const now=new Date().toLocaleDateString('fa-IR');
+  let h=`<div class="rhead"><h2>${esc(projName||'پروژه بدون نام')}</h2><div class="note">${now} · ${S.mode==='saw'?'پانل‌بر (گیوتین، ضخامت اره '+S.kerf+')':'CNC (فاصله '+S.gap+')'} · ضخامت ورق ${S.thick}</div></div><div class="stats"></div>`;
+  result.sheets.forEach((sh,i)=>{
+    const cv=document.createElement('canvas'); cv.width=1600; drawSheet(cv,sh,S);
+    h+=`<div class="rsheet"><h3>ورق ${i+1} از ${result.sheets.length} — ${esc(sh.name)} ${sh.L}×${sh.W} — بازدهی ${fmt(sh.yield.toFixed(1))}٪</h3><img src="${cv.toDataURL('image/png')}" alt="">
+<table><tr><th>کد/#</th><th>نام</th><th>طول</th><th>عرض</th><th>چرخش</th></tr>${sh.placed.map((pl,k)=>`<tr><td>${esc(pl.it.code||k+1)}</td><td>${esc(pl.it.name)}</td><td>${pl.it.L}</td><td>${pl.it.W}</td><td>${pl.rot?'↻':''}</td></tr>`).join('')}</table>
+${sh.offcuts.length?`<p class="note">ضایعات قابل استفاده: ${sh.offcuts.map(o=>o.w+'×'+o.h).join('، ')}</p>`:''}</div>`;
   });
-  if(!items.length){$('stat').textContent='قطعه‌ای وارد نشده.';$('warns').innerHTML='';$('sheetBtns').innerHTML='';clearCv();return;}
-  result=packSheets(items,S); result.S=S;
-  result.unplaced.forEach(u=>warns.push(`«${u.name}» (${u.L}×${u.W}) در ورق جا نمی‌شود.`));
-  const area=items.reduce((s,p)=>s+p.L*p.W,0)-result.unplaced.reduce((s,p)=>s+p.L*p.W,0);
-  const use=result.sheets.length?area/(result.sheets.length*S.sheetL*S.sheetW)*100:0;
-  $('stat').innerHTML=`<b>${result.sheets.length}</b> ورق · ${items.length-result.unplaced.length} قطعه · بهره‌وری ${use.toFixed(1)}٪`;
-  $('warns').innerHTML=warns.map(w=>'⚠️ '+w).join('<br>');
-  const sb=$('sheetBtns'); sb.innerHTML='';
-  result.sheets.forEach((s,i)=>{const b=document.createElement('button'); b.className='btn o'; b.textContent='ورق '+(i+1); b.onclick=()=>{cur=i;draw();}; sb.appendChild(b);});
-  cur=Math.min(cur,result.sheets.length-1); if(cur<0)cur=0; draw();
-  const groups={}; parts.forEach(p=>{const f=partFeatures(p,S); if(f.backHoles&&f.backHoles.length&&p.qty>0){const k=[p.L,p.W,p.hinge].join('|'); (groups[k]=groups[k]||{p,qty:0}).qty+=Math.round(p.qty);}});
-  const bl=$('backList'); bl.innerHTML=''; const keys=Object.keys(groups); $('backCard').style.display=keys.length?'block':'none';
-  keys.forEach((k,i)=>{const {p,qty}=groups[k]; const b=document.createElement('button'); b.className='btn g';
-    b.textContent=`⬇️ ${p.name} ${p.L}×${p.W} لولا ${p.hinge==='left'?'چپ':'راست'} (${qty} عدد)`;
-    b.onclick=()=>dlText(gcodeDoorBack(p,S,'D'+(i+1)),`cutmaster-door${i+1}-back-${p.L}x${p.W}.${S.ext}`); bl.appendChild(b);});
+  if(result.unplaced.length) h+=`<p class="warn">${result.unplaced.length} قطعه جا نشد.</p>`;
+  h+=`<div class="rsheet"><h3>لیبل قطعات</h3><div class="labels">`+result.sheets.map((sh,i)=>sh.placed.map((pl,k)=>`<div class="lbl"><b>${esc(pl.it.code||('#'+(k+1)))}</b><span>${esc(pl.it.name)}</span><span class="d">${pl.it.L} × ${pl.it.W}</span><small>${esc(projName||'')} · ورق ${i+1}${pl.it.type==='door'&&pl.it.hinge!=='none'?' · لولا '+(pl.it.hinge==='left'?'چپ':'راست'):''}</small></div>`).join('')).join('')+`</div></div>`;
+  box.innerHTML=h; updStats();
 }
-function dlText(txt,name){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt.replace(/\n/g,'\r\n')],{type:'text/plain'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
-$('run').onclick=run;
+$('printR').onclick=()=>{buildReport(); setTimeout(()=>window.print(),300);};
 
-function clearCv(){const c=$('cv').getContext('2d'); c.clearRect(0,0,1400,720);}
-function draw(){
-  if(!result||!result.sheets.length){clearCv();return;}
-  const S=result.S, sh=result.sheets[cur], cv=$('cv'), c=cv.getContext('2d');
-  const pad=20, sc=Math.min((cv.width-2*pad)/S.sheetL,(cv.height-2*pad)/S.sheetW);
-  cv.height=Math.round(S.sheetW*sc+2*pad);
-  const X=x=>pad+x*sc, Y=y=>cv.height-pad-y*sc;
-  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
-  c.fillStyle='#efe6d8';c.strokeStyle='#8a7a66';c.lineWidth=1.5;c.fillRect(X(0),Y(S.sheetW),S.sheetL*sc,S.sheetW*sc);c.strokeRect(X(0),Y(S.sheetW),S.sheetL*sc,S.sheetW*sc);
-  sh.placed.forEach((pl,i)=>{
-    const r=placedRect(pl), f=partFeatures(pl.it,S);
-    c.fillStyle='#f6d7b8';c.strokeStyle='#b5651d';c.fillRect(X(r.x),Y(r.y+r.h),r.w*sc,r.h*sc);c.strokeRect(X(r.x),Y(r.y+r.h),r.w*sc,r.h*sc);
-    if(f.pocket){const a=mapUV(pl,f.pocket.u0,f.pocket.v0),b=mapUV(pl,f.pocket.u1,f.pocket.v1);
-      const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);
-      c.fillStyle='#9fc9e8';c.fillRect(X(x0),Y(y1),(x1-x0)*sc,(y1-y0)*sc);}
-    c.strokeStyle='#c0392b'; c.setLineDash([3,3]); (f.backHoles||[]).forEach(h=>{const p=mapUV(pl,h.u,h.v);c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(2,h.d/2*sc),0,7);c.stroke();}); c.setLineDash([]);
-    c.fillStyle='#c0392b'; f.holes.forEach(h=>{const p=mapUV(pl,h.u,h.v);c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(2,h.d/2*sc),0,7);c.fill();});
-    if(S.tabs&&r.w*r.h<S.tabA){c.fillStyle='#2e7d32';const t=Math.max(3,S.tabL*sc);
-      [[r.x+r.w/2,r.y],[r.x+r.w/2,r.y+r.h],[r.x,r.y+r.h/2],[r.x+r.w,r.y+r.h/2]].forEach(([x,y],k)=>{const len=k<2?r.w:r.h; if(len+S.d1>120) c.fillRect(X(x)-t/2,Y(y)-t/2,t,t);});}
-    const fs=Math.max(14,Math.min(34,r.w*sc/7,r.h*sc/3));c.fillStyle='#14202b';c.font=`bold ${fs}px Tahoma`;c.textAlign='center';
-    c.fillText(`${i+1}`,X(r.x+r.w/2),Y(r.y+r.h/2)-2);
-    c.fillStyle='#5b6b78';c.font=`${fs*0.85}px Tahoma`;c.fillText(`${pl.it.L}×${pl.it.W}${pl.rot?' ↻':''}`,X(r.x+r.w/2),Y(r.y+r.h/2)+fs);
-  });
-  c.fillStyle='#c0392b';c.beginPath();c.arc(X(0),Y(0),5,0,7);c.fill();c.font='12px Tahoma';c.textAlign='left';c.fillText('X0 Y0',X(0)+6,Y(0)-6);
-  $('plegend').innerHTML=sh.placed.map((pl,i)=>`<b>${i+1}</b> ${pl.it.name} (${pl.it.L}×${pl.it.W})`).join(' · ');
-  document.querySelectorAll('#sheetBtns button').forEach((b,i)=>b.className=i===cur?'btn':'btn o');
-  if($('gview').style.display!=='none') $('gview').textContent=gcodeSheet(sh,S,cur,result.sheets.length);
+/* ---- archive ---- */
+function getArch(){try{return JSON.parse(localStorage.getItem(ARCH)||'{}');}catch(e){return {};}}
+function renderArch(){
+  const a=getArch(); const box=$('alist'); const ks=Object.keys(a).sort((x,y)=>(a[y].t||0)-(a[x].t||0));
+  box.innerHTML=ks.length?'':'<p class="note">هنوز پروژه‌ای بایگانی نشده.</p>';
+  ks.forEach(k=>{const d=document.createElement('div'); d.className='arow';
+    const p=a[k].p; d.innerHTML=`<div><b>${esc(k)}</b><br><small class="note">${new Date(a[k].t).toLocaleString('fa-IR')} · ${(p.parts||[]).length} ردیف قطعه</small></div><button class="btn o">باز کردن</button><button class="btn x">✕</button>`;
+    d.children[1].onclick=()=>{applyProject(p); projName=k; $('pname').value=k; renderAll(); dirty(); show('parts');};
+    d.children[2].onclick=()=>{if(!confirm('حذف «'+k+'»؟'))return; const b=getArch(); delete b[k]; localStorage.setItem(ARCH,JSON.stringify(b)); renderArch();};
+    box.appendChild(d);});
 }
-function download(i){
-  const S=result.S, txt=gcodeSheet(result.sheets[i],S,i,result.sheets.length);
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt.replace(/\n/g,'\r\n')],{type:'text/plain'}));
-  a.download=`cutmaster-sheet${i+1}.${S.ext}`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
-}
-$('dl').onclick=()=>{if(!result)run(); if(result&&result.sheets.length) download(cur);};
-$('dlAll').onclick=()=>{if(!result)run(); if(!result)return; result.sheets.forEach((s,i)=>setTimeout(()=>download(i),i*700));};
-$('showG').onclick=()=>{const g=$('gview'); g.style.display=g.style.display==='none'?'block':'none'; if(!result)run(); draw();};
+$('saveA').onclick=()=>{let n=($('pname').value||'').trim(); if(!n){n=prompt('نام پروژه:',''); if(!n)return; $('pname').value=n;} projName=n; const a=getArch(); a[n]={t:Date.now(),p:snapshot()}; localStorage.setItem(ARCH,JSON.stringify(a)); save(); renderArch(); alert('در بایگانی ذخیره شد');};
+$('newP').onclick=()=>{if(!confirm('پروژه جدید؟ (پروژه فعلی اگر بایگانی نشده از دست می‌رود)'))return; parts=[]; projName=''; $('pname').value=''; renderAll(); dirty();};
 
-if(!load()) { $('sample').click(); }
-render(); renderTools();
+function renderAll(){render(); renderStock(); renderTools(); modeUI(); updStats();}
+load();
+renderAll();
 }
 </script>
 </body>
