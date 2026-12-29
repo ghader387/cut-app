@@ -37,6 +37,9 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .fin{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}label.btn{position:relative}
 #errbar{display:none;background:#c0392b;color:#fff;padding:8px 12px;font-size:13px;direction:ltr;text-align:left}
 .ebx{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--mut)}
+#edBar.float{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px 8px;justify-content:center}
+#edBar.float #editMsg{flex-basis:100%;text-align:center}
+#edBar.float #rotBtn{font-size:17px;padding:10px 18px}
 .guide ol{margin:0;padding-right:20px}.guide li{margin:2px 0}
 .pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:0.8fr 2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
 .pc>*{min-width:0}.pc label input:not([type=checkbox]),.pc label select{width:100%}
@@ -108,7 +111,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <div id="warns" class="warn"></div>
 <div class="sheets" id="sheetBtns"></div>
 <div class="legend"><span><i style="background:#f6d7b8"></i>قطعه</span><span><i style="background:rgba(46,125,50,.25);border:1px dashed #2e7d32"></i>ضایعات قابل استفاده</span><span class="saw"><i style="background:#c0392b;height:3px"></i>خط برش اره</span><span class="cnc"><i style="background:#9fc9e8"></i>کف‌تراشی</span><span class="cnc"><i style="background:#c0392b"></i>سوراخ لولا</span><span class="cnc"><i style="border:1px dashed #c0392b"></i>لولا پشت درب</span><span class="cnc"><i style="background:#6a1b9a;border-radius:50%"></i>طبقه‌خور</span><span class="cnc"><i style="background:#1565c0;border-radius:50%"></i>الیت</span></div>
-<div class="row"><button class="btn o" id="editBtn">✋ ویرایش دستی: خاموش</button><button class="btn o" id="rotBtn" disabled>↻ چرخش قطعه</button><label class="chk"><input type="checkbox" id="autoRot" checked> چرخش خودکار هنگام جابجایی</label><span class="note" id="editMsg"></span></div>
+<div class="row" id="edBar"><button class="btn o" id="editBtn">✋ ویرایش دستی: خاموش</button><button class="btn o" id="rotBtn" disabled>↻ چرخش قطعه</button><label class="chk"><input type="checkbox" id="autoRot" checked> چرخش خودکار هنگام جابجایی</label><span class="note" id="editMsg"></span></div>
 <canvas id="cv" width="1600" height="800"></canvas>
 <div id="plegend" class="note"></div>
 </div>
@@ -853,7 +856,7 @@ function edFit(sh,i,nx,ny,reach){
 function edHit(e){const cv=$('cv'),r=cv.getBoundingClientRect(),k=cv.width/r.width; const px=(e.clientX-r.left)*k, py=(e.clientY-r.top)*k;
   for(const L of LAYOUT){ if(py>=L.top-30&&py<=L.top+L.h+20&&px>=L.ox-20&&px<=L.ox+L.w+20) return {si:L.si,x:(px-L.ox)/L.sc,y:(L.top+L.h-py)/L.sc}; } return null;}
 function edMark(sh){ sh.manual=true; sh.cuts=[]; sh.offcuts=[]; recalcSheet(sh); $('editMsg').textContent=result.S.mode==='saw'?'⚠️ چیدمان دستی؛ خطوط برش اره حذف شد، ترتیب برش را خودتان کنترل کنید.':'چیدمان دستی ذخیره شد؛ جی‌کد و DXF از همین چیدمان ساخته می‌شود.'; }
-$('editBtn').onclick=()=>{EDIT.on=!EDIT.on; $('editBtn').textContent='✋ ویرایش دستی: '+(EDIT.on?'روشن':'خاموش'); $('editBtn').className=EDIT.on?'btn':'btn o'; $('cv').style.touchAction=EDIT.on?'none':''; if(!EDIT.on){EDIT.sel=null;$('rotBtn').disabled=true;draw();} else $('editMsg').textContent='قطعه را بکشید؛ می‌توانید آن را به ورق دیگرِ همان جنس ببرید. برای چرخش دوبار بزنید یا دکمه چرخش.';};
+$('editBtn').onclick=()=>{EDIT.on=!EDIT.on; $('edBar').classList.toggle('float',EDIT.on); document.body.style.paddingBottom=EDIT.on?'150px':''; $('editBtn').textContent='✋ ویرایش دستی: '+(EDIT.on?'روشن':'خاموش'); $('editBtn').className=EDIT.on?'btn':'btn o'; $('cv').style.touchAction=EDIT.on?'none':''; if(!EDIT.on){EDIT.sel=null;$('rotBtn').disabled=true;draw();} else $('editMsg').textContent='قطعه را بکشید؛ می‌توانید آن را به ورق دیگرِ همان جنس ببرید. برای چرخش دوبار بزنید یا دکمه چرخش.';};
 $('cv').addEventListener('pointerdown',e=>{
   if(!result||!LAYOUT.length) return; const h=edHit(e); if(!h) return;
   if(cur!==h.si){cur=h.si;}
