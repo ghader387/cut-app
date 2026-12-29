@@ -39,6 +39,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .ebx{display:inline-flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--mut)}
 #edBar.float{position:fixed;left:8px;right:8px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px 8px;justify-content:center}
 #edBar.float #editMsg{flex-basis:100%;text-align:center}
+#edBar.float .vw{display:none}
+.vw{font-size:13px;color:var(--mut)}
 #edBar.float #rotBtn{font-size:17px;padding:10px 18px}
 .guide ol{margin:0;padding-right:20px}.guide li{margin:2px 0}
 .pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:0.8fr 2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
@@ -111,7 +113,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <div id="warns" class="warn"></div>
 <div class="sheets" id="sheetBtns"></div>
 <div class="legend"><span><i style="background:#f6d7b8"></i>قطعه</span><span><i style="background:rgba(46,125,50,.25);border:1px dashed #2e7d32"></i>ضایعات قابل استفاده</span><span class="saw"><i style="background:#c0392b;height:3px"></i>خط برش اره</span><span class="cnc"><i style="background:#9fc9e8"></i>کف‌تراشی</span><span class="cnc"><i style="background:#c0392b"></i>سوراخ لولا</span><span class="cnc"><i style="border:1px dashed #c0392b"></i>لولا پشت درب</span><span class="cnc"><i style="background:#6a1b9a;border-radius:50%"></i>طبقه‌خور</span><span class="cnc"><i style="background:#1565c0;border-radius:50%"></i>الیت</span></div>
-<div class="row" id="edBar"><button class="btn o" id="editBtn">✋ ویرایش دستی: خاموش</button><button class="btn o" id="rotBtn" disabled>↻ چرخش قطعه</button><label class="chk"><input type="checkbox" id="autoRot" checked> چرخش خودکار هنگام جابجایی</label><span class="note" id="editMsg"></span></div>
+<div class="row" id="edBar"><button class="btn o" id="editBtn">✋ ویرایش دستی: خاموش</button><span class="vw">نمایش ستونی: <button class="btn o" id="colsBtn">▦ <span id="colsLbl">خودکار</span></button></span><button class="btn o" id="rotBtn" disabled>↻ چرخش قطعه</button><label class="chk"><input type="checkbox" id="autoRot" checked> چرخش خودکار هنگام جابجایی</label><span class="note" id="editMsg"></span></div>
 <canvas id="cv" width="1600" height="800"></canvas>
 <div id="plegend" class="note"></div>
 </div>
@@ -799,15 +801,20 @@ function drawSheet(cv,sh,S,opt){
   c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height); paintSheet(c,sh,S,opt,pad,pad,sc);
   c.fillStyle='#14202b';c.font='bold 16px Tahoma';c.textAlign='left';c.fillText(`${sh.L}×${sh.W}`,pad,pad-6);
 }
-let LAYOUT=[];
+let LAYOUT=[]; const VIEW={cols:0};
 function draw(){
   const cv=$('cv');
   if(!result||!result.sheets.length){clearCv(); $('plegend').innerHTML=''; LAYOUT=[]; return;}
-  const S=result.S, pad=24, head=34, gap=26, maxL=Math.max(...result.sheets.map(x=>x.L)), sc=(cv.width-2*pad)/maxL;
-  LAYOUT=[]; let y=pad; result.sheets.forEach((sh,i)=>{LAYOUT.push({si:i,top:y+head,h:sh.W*sc,w:sh.L*sc,sc,ox:pad}); y+=head+sh.W*sc+gap;});
-  cv.height=Math.round(y); const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height);
+  const S=result.S, pad=24, head=34, gap=26, maxL=Math.max(...result.sheets.map(x=>x.L)), maxW=Math.max(...result.sheets.map(x=>x.W)), n=result.sheets.length;
+  const cssW=cv.getBoundingClientRect().width||cv.width;
+  const lay=c=>{const sc=(cv.width-pad*(c+1))/(c*maxL); const rows=Math.ceil(n/c); return {c,sc,H:pad+rows*(head+maxW*sc+gap)};};
+  let cols=VIEW.cols;
+  if(!cols){ cols=1; if(cssW>700){ const lim=(window.innerHeight-170)*cv.width/cssW; for(let c=1;c<=Math.min(4,n);c++){cols=c; if(lay(c).H<=lim) break;} } }
+  cols=Math.max(1,Math.min(cols,n)); const LY=lay(cols), sc=LY.sc;
+  LAYOUT=[]; result.sheets.forEach((sh,i)=>{const col=i%cols,row=Math.floor(i/cols); const ox=pad+(cols-1-col)*(maxL*sc+pad); LAYOUT.push({si:i,top:pad+row*(head+maxW*sc+gap)+head,h:sh.W*sc,w:sh.L*sc,sc,ox});});
+  cv.height=Math.round(LY.H); $('colsLbl').textContent=VIEW.cols?String(VIEW.cols):'خودکار ('+cols+')'; const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height);
   result.sheets.forEach((sh,i)=>{const L=LAYOUT[i];
-    c.fillStyle=i===cur?'#e8711c':'#14202b'; c.font='bold 20px Tahoma'; c.textAlign='right'; c.direction='rtl';
+    c.fillStyle=i===cur?'#e8711c':'#14202b'; c.font=`bold ${Math.round(cols>2?26:20)}px Tahoma`; c.textAlign='right'; c.direction='rtl';
     c.fillText(`ورق ${i+1} · ${sh.mat||''} · ${sh.L}×${sh.W} · بازدهی ${Math.round(sh.yield)}٪${sh.manual?' · دستی':''}`,L.ox+L.w,L.top-10); c.direction='ltr';
     const sel=EDIT.sel&&EDIT.sel.si===i?EDIT.sel.i:-1, gh=EDIT.ghost&&EDIT.ghost.tsi===i?EDIT.ghost:null;
     paintSheet(c,sh,S,{sel,bad:EDIT.bad&&sel>=0,ghost:gh},L.ox,L.top,sc);
@@ -904,7 +911,9 @@ function edRotate(){
   draw();
 }
 window.__cm={get L(){return LAYOUT},get R(){return result}};
-$('rotBtn').onclick=edRotate; $('cv').addEventListener('dblclick',e=>{if(EDIT.on){e.preventDefault();edRotate();}});
+$('rotBtn').onclick=edRotate;
+$('colsBtn').onclick=()=>{VIEW.cols=(VIEW.cols+1)%5; draw();};
+window.addEventListener('resize',()=>{clearTimeout(window.__rz); window.__rz=setTimeout(()=>{if(result) draw();},200);}); $('cv').addEventListener('dblclick',e=>{if(EDIT.on){e.preventDefault();edRotate();}});
 
 /* ---- files ---- */
 function dlText(txt,name){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt.replace(/\r?\n/g,'\r\n')],{type:'text/plain'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
