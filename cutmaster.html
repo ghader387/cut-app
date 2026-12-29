@@ -511,7 +511,7 @@ function dxfExport(result,S){
   const rect=(x0,y0,x1,y1,layer)=>poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],layer);
   const circ=(x,y,r,layer)=>E.push('0','CIRCLE','5',H(),'330',OWN,'100','AcDbEntity','8',layer,'100','AcDbCircle','10',f(x),'20',f(y),'30','0','40',f(r));
   const text=(x,y,ht,t)=>E.push('0','TEXT','5',H(),'330',OWN,'100','AcDbEntity','8','LABEL','100','AcDbText','10',f(x),'20',f(y),'30','0','40',f(ht),'1',t,'100','AcDbText');
-  let oyAcc=0;
+  let oyAcc=0; const LY=new Set();
   result.sheets.forEach((sh,si)=>{
     const oy=oyAcc; oyAcc+=sh.W+300;
     rect(0,oy,sh.L,oy+sh.W,'SHEET'); text(0,oy+sh.W+40,40,'SHEET '+(si+1));
@@ -520,6 +520,7 @@ function dxfExport(result,S){
       rect(r.x,oy+r.y,r.x+r.w,oy+r.y+r.h,'PART');
       rect(r.x-rad,oy+r.y-rad,r.x+r.w+rad,oy+r.y+r.h+rad,'CUT_OUTLINE');
       if(fe.pocket){const a=mapUV(pl,fe.pocket.u0,fe.pocket.v0),b=mapUV(pl,fe.pocket.u1,fe.pocket.v1); rect(Math.min(a.x,b.x),oy+Math.min(a.y,b.y),Math.max(a.x,b.x),oy+Math.max(a.y,b.y),'POCKET');}
+      (fe.decor||[]).forEach(d=>{const ly='FRAME_'+String(d.off).replace('.','_')+'_D'+String(d.depth).replace('.','_')+'_T'+d.tool; LY.add(ly); rect(r.x+d.off,oy+r.y+d.off,r.x+r.w-d.off,oy+r.y+r.h-d.off,ly);});
       fe.holes.forEach(hh=>{const p=mapUV(pl,hh.u,hh.v); circ(p.x,oy+p.y,hh.d/2,'HINGE_DRILL');});
       (fe.backHoles||[]).forEach(hh=>{const p=mapUV(pl,hh.u,hh.v); circ(p.x,oy+p.y,hh.d/2,'HINGE_BACK');});
       (fe.drills||[]).forEach(hh=>{const p=mapUV(pl,hh.u,hh.v); circ(p.x,oy+p.y,hh.d/2,hh.kind==='pin'?'DRILL_PIN':'DRILL_DOWEL');});
@@ -531,6 +532,9 @@ function dxfExport(result,S){
     });
   });
   let t=DXF_TPL.replace('ENTITIES\n  0\nENDSEC','ENTITIES\n'+E.map((v,k)=>k%2===0?(v.length<3?' '.repeat(3-v.length)+v:v):v).join('\n')+'\n  0\nENDSEC');
+  if(LY.size){ let lh=0x100; const recs=[...LY].sort().map((n,k)=>`  0\nLAYER\n  5\n${(lh+k).toString(16).toUpperCase()}\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\n${n}\n 70\n0\n 62\n${1+(k%6)}\n  6\nContinuous\n370\n-3\n390\n13\n`).join('');
+    t=t.replace('AcDbSymbolTable\n 70\n14\n  0\nLAYER','AcDbSymbolTable\n 70\n'+(14+LY.size)+'\n  0\nLAYER');
+    const mk='  2\nDRILL_DOWEL\n'; const i=t.indexOf(mk), j=t.indexOf('  0\nENDTAB',i); t=t.slice(0,j)+recs+t.slice(j); }
   t=t.replace(/(\$HANDSEED\n  5\n)[0-9A-F]+/,'$1'+h.toString(16).toUpperCase());
   return t;
 }
@@ -566,7 +570,7 @@ function dxfParse(txt){
   }
   /* our own export: prefer PART layer */
   let use=shapes; if(shapes.some(s=>s.layer==='PART')) use=shapes.filter(s=>s.layer==='PART');
-  else use=shapes.filter(s=>!['SHEET','CUT_OUTLINE','POCKET','HINGE_DRILL','HINGE_BACK','LABEL'].includes(s.layer));
+  else use=shapes.filter(s=>!['SHEET','CUT_OUTLINE','POCKET','HINGE_DRILL','HINGE_BACK','LABEL','OFFCUT','DRILL_PIN','DRILL_DOWEL'].includes(s.layer)&&!/^FRAME_/.test(s.layer));
   const outer=use.filter((a,i)=>!use.some((b,j)=>j!==i&&b.x0<=a.x0+0.01&&b.y0<=a.y0+0.01&&b.x1>=a.x1-0.01&&b.y1>=a.y1-0.01&&((b.x1-b.x0)*(b.y1-b.y0)>(a.x1-a.x0)*(a.y1-a.y0)+0.01||j<i)));
   return outer.map(sh=>{const a=(sh.x1-sh.x0)*unit,b=(sh.y1-sh.y0)*unit; return {name:sh.layer,L:Math.round(Math.max(a,b)*10)/10,W:Math.round(Math.min(a,b)*10)/10};}).filter(p=>p.L>1&&p.W>1);
 }
