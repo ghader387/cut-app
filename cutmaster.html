@@ -47,6 +47,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <button data-s="parts" class="on">📋 قطعات</button>
 <button data-s="set">⚙️ ماشین و ابزار</button>
 <button data-s="nest">🗂️ چیدمان و جی‌کد</button>
+<button data-s="io">💾 ورود / خروج</button>
 </nav>
 <main>
 
@@ -79,24 +80,22 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <label>جهت چیدمان<select id="rotAll"><option value="1">چرخش آزاد</option><option value="0">بدون چرخش (رگه)</option></select></label>
 </div></div>
 
-<div class="card"><h2>ابزارها (تعویض خودکار ابزار)</h2><div class="grid">
-<label>ابزار برش (T)<input type="number" id="t1" value="1"></label>
-<label>قطر تیغ برش mm<input type="number" id="d1" value="6" step="0.1"></label>
-<label>ابزار کف‌تراشی (T)<input type="number" id="t2" value="2"></label>
-<label>قطر تیغ کف‌تراشی mm<input type="number" id="d2" value="6" step="0.1"></label>
-<label>ابزار سوراخ لولا (T)<input type="number" id="t3" value="3"></label>
-<label>قطر مته لولا mm<input type="number" id="d3" value="35" step="0.1"></label>
-<label class="chk"><input type="checkbox" id="backHinge" checked> لولای درب‌های کف‌تراشی‌شده: فایل جدا برای پشت درب</label>
-<label class="chk"><input type="checkbox" id="g43"> افزودن G43 H (جبران طول ابزار)</label>
+<div class="card"><h2>کتابخانه تیغ‌ها</h2>
+<p class="note">هر تیغ دستگاه را با شماره جایگاه (T) تعریف کنید؛ سپس برای هر عملیات تیغ را انتخاب کنید.</p>
+<div id="tlist"></div>
+<button class="btn" id="addT">➕ تیغ جدید</button>
+<div class="grid" style="margin-top:10px">
+<label>تیغ برش دور قطعه<select id="opCut"></select></label>
+<label>تیغ کف‌تراشی<select id="opPocket"></select></label>
+<label>تیغ سوراخ لولا<select id="opHinge"></select></label>
 </div>
-<p class="note">اگر مته ۳۵ ندارید، شماره ابزار لولا را با ابزار برش یکی کنید؛ سوراخ با فرز دایره‌ای تراشیده می‌شود.</p></div>
+<div class="row" style="margin-top:6px">
+<label class="chk"><input type="checkbox" id="backHinge" checked> لولای درب‌های کف‌تراشی‌شده: فایل جدا برای پشت درب</label>
+<label class="chk"><input type="checkbox" id="g43"> افزودن G43 H (جبران طول ابزار)</label></div>
+<p class="note">اگر برای لولا همان تیغ برش را انتخاب کنید، سوراخ ۳۵ با فرز دایره‌ای تراشیده می‌شود.</p></div>
 
 <div class="card"><h2>برش دور قطعه</h2><div class="grid">
 <label>عمق اضافه زیر ورق mm<input type="number" id="over" value="0.3" step="0.1"></label>
-<label>عمق هر پاس mm<input type="number" id="step1" value="8" step="0.5"></label>
-<label>سرعت پیشروی mm/min<input type="number" id="f1" value="6000"></label>
-<label>سرعت فرورفتن mm/min<input type="number" id="fz" value="1500"></label>
-<label>دور اسپیندل rpm<input type="number" id="s1" value="18000"></label>
 <label>جهت برش<select id="climb"><option value="1">موافق (Climb)</option><option value="0">مخالف (Conventional)</option></select></label>
 <label class="chk"><input type="checkbox" id="tabs" checked> پل نگهدارنده (Tab)</label>
 <label>ارتفاع پل mm<input type="number" id="tabH" value="2" step="0.5"></label>
@@ -107,18 +106,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <div class="card"><h2>کف‌تراشی درب و کشو</h2><div class="grid">
 <label>فاصله از لبه (حاشیه قاب) mm<input type="number" id="inset" value="60"></label>
 <label>عمق کف‌تراشی mm<input type="number" id="pdepth" value="5" step="0.5"></label>
-<label>عمق هر پاس mm<input type="number" id="pstep" value="5" step="0.5"></label>
 <label>همپوشانی مسیر %<input type="number" id="pover" value="45"></label>
-<label>سرعت پیشروی mm/min<input type="number" id="f2" value="5000"></label>
-<label>دور اسپیندل rpm<input type="number" id="s2" value="18000"></label>
 </div></div>
 
 <div class="card"><h2>سوراخ لولا</h2><div class="grid">
 <label>فاصله مرکز از لبه درب mm<input type="number" id="hEdge" value="22.5" step="0.5"></label>
 <label>فاصله از بالا/پایین mm<input type="number" id="hEnd" value="100"></label>
 <label>عمق سوراخ mm<input type="number" id="hDepth" value="13" step="0.5"></label>
-<label>سرعت فرورفتن mm/min<input type="number" id="f3" value="1200"></label>
-<label>دور اسپیندل rpm<input type="number" id="s3" value="6000"></label>
 </div><p class="note">تعداد لولا خودکار: تا ۹۰۰: ۲، تا ۱۶۰۰: ۳، بیشتر: ۴.</p></div>
 
 <div class="card"><h2>خروجی</h2><div class="grid">
@@ -141,6 +135,23 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <div class="card" id="backCard" style="display:none"><h2>پشت درب‌ها (سوراخ لولا)</h2>
 <p class="note">کف‌تراشی روی روی درب است و کاسه لولا پشت آن؛ پس بعد از برش، هر درب را رو به پایین روی میز بگذارید، طول در جهت X و گوشه پایین‌چپ درب روی صفر، و این فایل را اجرا کنید.</p>
 <div id="backList" class="row"></div></div>
+</section>
+<section id="s-io">
+<div class="card"><h2>پروژه</h2>
+<p class="note">کل پروژه (قطعات، تنظیمات و تیغ‌ها) را در یک فایل ذخیره کنید یا فایل قبلی را باز کنید.</p>
+<button class="btn g" id="expJ">⬇️ خروجی پروژه (json)</button>
+<label class="btn o" style="display:inline-block">📂 ورود پروژه<input type="file" id="impJ" accept=".json,application/json" hidden></label>
+</div>
+<div class="card"><h2>خروجی DXF (نسخه 2000) برای آرت‌کم</h2>
+<p class="note">همه ورق‌ها با چیدمان فعلی در یک فایل، هر ورق زیر قبلی. لایه‌ها: SHEET ورق، PART قطعه، CUT_OUTLINE مسیر برش با جبران شعاع تیغ، POCKET کف‌تراشی، HINGE_DRILL لولا، HINGE_BACK لولای پشت درب، LABEL شماره قطعه. واحد میلی‌متر.</p>
+<button class="btn g" id="expD">⬇️ خروجی DXF 2000</button>
+</div>
+<div class="card"><h2>ورود DXF</h2>
+<p class="note">شکل‌های بسته (پلی‌لاین، دایره، یا خط‌های به‌هم‌پیوسته) به‌عنوان قطعه با ابعاد مستطیل محیطی وارد لیست می‌شوند؛ شکل‌های داخل یک شکل دیگر نادیده گرفته می‌شوند. فایل CorelDRAW را از کورل با File ← Export با فرمت DXF ذخیره کنید و اینجا وارد کنید.</p>
+<label class="btn o" style="display:inline-block">📂 انتخاب فایل DXF<input type="file" id="impD" accept=".dxf" hidden></label>
+<label class="btn o" style="display:inline-block">📂 فایل CDR<input type="file" id="impC" accept=".cdr" hidden></label>
+<div id="impMsg" class="note"></div>
+</div>
 </section>
 </main>
 
@@ -324,7 +335,70 @@ function gcodeDoorBack(p,S,label){
   return g.join('\n');
 }
 
-if(typeof module!=='undefined'){module.exports={gcodeDoorBack,packSheets,gcodeSheet,partFeatures,mapUV,placedRect,hingeCount};}
+const DXF_TPL="  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\n$ACADMAINTVER\n 70\n6\n  9\n$DWGCODEPAGE\n  3\nANSI_1252\n  9\n$INSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$EXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$EXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$LIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$LIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$ORTHOMODE\n 70\n0\n  9\n$REGENMODE\n 70\n1\n  9\n$FILLMODE\n 70\n1\n  9\n$QTEXTMODE\n 70\n0\n  9\n$MIRRTEXT\n 70\n1\n  9\n$LTSCALE\n 40\n1.0\n  9\n$ATTMODE\n 70\n1\n  9\n$TEXTSIZE\n 40\n2.5\n  9\n$TRACEWID\n 40\n1.0\n  9\n$TEXTSTYLE\n  7\nStandard\n  9\n$CLAYER\n  8\n0\n  9\n$CELTYPE\n  6\nByLayer\n  9\n$CECOLOR\n 62\n256\n  9\n$CELTSCALE\n 40\n1.0\n  9\n$DISPSILH\n 70\n0\n  9\n$DIMSCALE\n 40\n1.0\n  9\n$DIMASZ\n 40\n2.5\n  9\n$DIMEXO\n 40\n0.625\n  9\n$DIMDLI\n 40\n3.75\n  9\n$DIMRND\n 40\n0.0\n  9\n$DIMDLE\n 40\n0.0\n  9\n$DIMEXE\n 40\n1.25\n  9\n$DIMTP\n 40\n0.0\n  9\n$DIMTM\n 40\n0.0\n  9\n$DIMTXT\n 40\n2.5\n  9\n$DIMCEN\n 40\n2.5\n  9\n$DIMTSZ\n 40\n0.0\n  9\n$DIMTOL\n 70\n0\n  9\n$DIMLIM\n 70\n0\n  9\n$DIMTIH\n 70\n0\n  9\n$DIMTOH\n 70\n0\n  9\n$DIMSE1\n 70\n0\n  9\n$DIMSE2\n 70\n0\n  9\n$DIMTAD\n 70\n1\n  9\n$DIMZIN\n 70\n8\n  9\n$DIMBLK\n  1\n\n  9\n$DIMASO\n 70\n1\n  9\n$DIMSHO\n 70\n1\n  9\n$DIMPOST\n  1\n\n  9\n$DIMAPOST\n  1\n\n  9\n$DIMALT\n 70\n0\n  9\n$DIMALTD\n 70\n3\n  9\n$DIMALTF\n 40\n0.03937007874\n  9\n$DIMLFAC\n 40\n1.0\n  9\n$DIMTOFL\n 70\n1\n  9\n$DIMTVP\n 40\n0.0\n  9\n$DIMTIX\n 70\n0\n  9\n$DIMSOXD\n 70\n0\n  9\n$DIMSAH\n 70\n0\n  9\n$DIMBLK1\n  1\n\n  9\n$DIMBLK2\n  1\n\n  9\n$DIMSTYLE\n  2\nISO-25\n  9\n$DIMCLRD\n 70\n0\n  9\n$DIMCLRE\n 70\n0\n  9\n$DIMCLRT\n 70\n0\n  9\n$DIMTFAC\n 40\n1.0\n  9\n$DIMGAP\n 40\n0.625\n  9\n$DIMJUST\n 70\n0\n  9\n$DIMSD1\n 70\n0\n  9\n$DIMSD2\n 70\n0\n  9\n$DIMTOLJ\n 70\n0\n  9\n$DIMTZIN\n 70\n8\n  9\n$DIMALTZ\n 70\n0\n  9\n$DIMALTTZ\n 70\n0\n  9\n$DIMUPT\n 70\n0\n  9\n$DIMDEC\n 70\n2\n  9\n$DIMTDEC\n 70\n2\n  9\n$DIMALTU\n 70\n2\n  9\n$DIMALTTD\n 70\n3\n  9\n$DIMTXSTY\n  7\nStandard\n  9\n$DIMAUNIT\n 70\n0\n  9\n$DIMADEC\n 70\n0\n  9\n$DIMALTRND\n 40\n0.0\n  9\n$DIMAZIN\n 70\n0\n  9\n$DIMDSEP\n 70\n44\n  9\n$DIMATFIT\n 70\n3\n  9\n$DIMFRAC\n 70\n0\n  9\n$DIMLDRBLK\n  1\n\n  9\n$DIMLUNIT\n 70\n2\n  9\n$DIMLWD\n 70\n-2\n  9\n$DIMLWE\n 70\n-2\n  9\n$DIMTMOVE\n 70\n0\n  9\n$LUNITS\n 70\n2\n  9\n$LUPREC\n 70\n4\n  9\n$SKETCHINC\n 40\n1.0\n  9\n$FILLETRAD\n 40\n10.0\n  9\n$AUNITS\n 70\n0\n  9\n$AUPREC\n 70\n2\n  9\n$MENU\n  1\n.\n  9\n$ELEVATION\n 40\n0.0\n  9\n$PELEVATION\n 40\n0.0\n  9\n$THICKNESS\n 40\n0.0\n  9\n$LIMCHECK\n 70\n0\n  9\n$CHAMFERA\n 40\n0.0\n  9\n$CHAMFERB\n 40\n0.0\n  9\n$CHAMFERC\n 40\n0.0\n  9\n$CHAMFERD\n 40\n0.0\n  9\n$SKPOLY\n 70\n0\n  9\n$TDCREATE\n 40\n2461404.5263310187\n  9\n$TDUCREATE\n 40\n2458532.153996898\n  9\n$TDUPDATE\n 40\n2461404.5263310187\n  9\n$TDUUPDATE\n 40\n2458532.1544311\n  9\n$TDINDWG\n 40\n0.0\n  9\n$TDUSRTIMER\n 40\n0.0\n  9\n$USRTIMER\n 70\n1\n  9\n$ANGBASE\n 50\n0.0\n  9\n$ANGDIR\n 70\n0\n  9\n$PDMODE\n 70\n0\n  9\n$PDSIZE\n 40\n0.0\n  9\n$PLINEWID\n 40\n0.0\n  9\n$SPLFRAME\n 70\n0\n  9\n$SPLINETYPE\n 70\n6\n  9\n$SPLINESEGS\n 70\n8\n  9\n$HANDSEED\n  5\n3A\n  9\n$SURFTAB1\n 70\n6\n  9\n$SURFTAB2\n 70\n6\n  9\n$SURFTYPE\n 70\n6\n  9\n$SURFU\n 70\n6\n  9\n$SURFV\n 70\n6\n  9\n$UCSBASE\n  2\n\n  9\n$UCSNAME\n  2\n\n  9\n$UCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$UCSORTHOREF\n  2\n\n  9\n$UCSORTHOVIEW\n 70\n0\n  9\n$UCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$UCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSBASE\n  2\n\n  9\n$PUCSNAME\n  2\n\n  9\n$PUCSORG\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSXDIR\n 10\n1.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSYDIR\n 10\n0.0\n 20\n1.0\n 30\n0.0\n  9\n$PUCSORTHOREF\n  2\n\n  9\n$PUCSORTHOVIEW\n 70\n0\n  9\n$PUCSORGTOP\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBOTTOM\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGLEFT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGRIGHT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGFRONT\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PUCSORGBACK\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$USERI1\n 70\n0\n  9\n$USERI2\n 70\n0\n  9\n$USERI3\n 70\n0\n  9\n$USERI4\n 70\n0\n  9\n$USERI5\n 70\n0\n  9\n$USERR1\n 40\n0.0\n  9\n$USERR2\n 40\n0.0\n  9\n$USERR3\n 40\n0.0\n  9\n$USERR4\n 40\n0.0\n  9\n$USERR5\n 40\n0.0\n  9\n$WORLDVIEW\n 70\n1\n  9\n$SHADEDGE\n 70\n3\n  9\n$SHADEDIF\n 70\n70\n  9\n$TILEMODE\n 70\n1\n  9\n$MAXACTVP\n 70\n64\n  9\n$PINSBASE\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  9\n$PLIMCHECK\n 70\n0\n  9\n$PEXTMIN\n 10\n1e+20\n 20\n1e+20\n 30\n1e+20\n  9\n$PEXTMAX\n 10\n-1e+20\n 20\n-1e+20\n 30\n-1e+20\n  9\n$PLIMMIN\n 10\n0.0\n 20\n0.0\n  9\n$PLIMMAX\n 10\n420.0\n 20\n297.0\n  9\n$UNITMODE\n 70\n0\n  9\n$VISRETAIN\n 70\n1\n  9\n$PLINEGEN\n 70\n0\n  9\n$PSLTSCALE\n 70\n1\n  9\n$TREEDEPTH\n 70\n3020\n  9\n$CMLSTYLE\n  2\nStandard\n  9\n$CMLJUST\n 70\n0\n  9\n$CMLSCALE\n 40\n20.0\n  9\n$PROXYGRAPHICS\n 70\n1\n  9\n$MEASUREMENT\n 70\n1\n  9\n$CELWEIGHT\n370\n-1\n  9\n$ENDCAPS\n280\n0\n  9\n$JOINSTYLE\n280\n0\n  9\n$LWDISPLAY\n290\n0\n  9\n$INSUNITS\n 70\n4\n  9\n$HYPERLINKBASE\n  1\n\n  9\n$STYLESHEET\n  1\n\n  9\n$XEDIT\n290\n1\n  9\n$CEPSNTYPE\n380\n0\n  9\n$PSTYLEMODE\n290\n1\n  9\n$FINGERPRINTGUID\n  2\n{460173AA-6315-47F6-AC73-13B336C9DDC2}\n  9\n$VERSIONGUID\n  2\n{BDFE0EF1-D2EF-440C-A7A0-A2C495CA4C89}\n  9\n$EXTNAMES\n290\n1\n  9\n$PSVPSCALE\n 40\n0.0\n  9\n$OLESTARTUP\n290\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nCLASSES\n  0\nCLASS\n  1\nACDBDICTIONARYWDFLT\n  2\nAcDbDictionaryWithDefault\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nSUN\n  2\nAcDbSun\n  3\nSCENEOE\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nVISUALSTYLE\n  2\nAcDbVisualStyle\n  3\nObjectDBX Classes\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nMATERIAL\n  2\nAcDbMaterial\n  3\nObjectDBX Classes\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nSCALE\n  2\nAcDbScale\n  3\nObjectDBX Classes\n 90\n1153\n280\n0\n281\n0\n  0\nCLASS\n  1\nTABLESTYLE\n  2\nAcDbTableStyle\n  3\nObjectDBX Classes\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nMLEADERSTYLE\n  2\nAcDbMLeaderStyle\n  3\nACDB_MLEADERSTYLE_CLASS\n 90\n4095\n280\n0\n281\n0\n  0\nCLASS\n  1\nDICTIONARYVAR\n  2\nAcDbDictionaryVar\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nCELLSTYLEMAP\n  2\nAcDbCellStyleMap\n  3\nObjectDBX Classes\n 90\n1152\n280\n0\n281\n0\n  0\nCLASS\n  1\nMENTALRAYRENDERSETTINGS\n  2\nAcDbMentalRayRenderSettings\n  3\nSCENEOE\n 90\n1024\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBDETAILVIEWSTYLE\n  2\nAcDbDetailViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBSECTIONVIEWSTYLE\n  2\nAcDbSectionViewStyle\n  3\nObjectDBX Classes\n 90\n1025\n280\n0\n281\n0\n  0\nCLASS\n  1\nRASTERVARIABLES\n  2\nAcDbRasterVariables\n  3\nISM\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nACDBPLACEHOLDER\n  2\nAcDbPlaceHolder\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nCLASS\n  1\nLAYOUT\n  2\nAcDbLayout\n  3\nObjectDBX Classes\n 90\n0\n280\n0\n281\n0\n  0\nENDSEC\n  0\nSECTION\n  2\nTABLES\n  0\nTABLE\n  2\nVPORT\n  5\n8\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nVPORT\n  5\n23\n330\n8\n100\nAcDbSymbolTableRecord\n100\nAcDbViewportTableRecord\n  2\n*Active\n 70\n0\n 10\n0.0\n 20\n0.0\n 11\n1.0\n 21\n1.0\n 12\n0.0\n 22\n0.0\n 13\n0.0\n 23\n0.0\n 14\n0.5\n 24\n0.5\n 15\n0.5\n 25\n0.5\n 16\n0.0\n 26\n0.0\n 36\n1.0\n 17\n0.0\n 27\n0.0\n 37\n0.0\n 40\n1000.0\n 41\n1.34\n 42\n50.0\n 43\n0.0\n 44\n0.0\n 50\n0.0\n 51\n0.0\n 71\n0\n 72\n1000\n 73\n1\n 74\n3\n 75\n0\n 76\n0\n 77\n0\n 78\n0\n281\n0\n 65\n0\n146\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLTYPE\n  5\n2\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nLTYPE\n  5\n24\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByBlock\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n25\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nByLayer\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nLTYPE\n  5\n26\n330\n2\n100\nAcDbSymbolTableRecord\n100\nAcDbLinetypeTableRecord\n  2\nContinuous\n 70\n0\n  3\n\n 72\n65\n 73\n0\n 40\n0.0\n  0\nENDTAB\n  0\nTABLE\n  2\nLAYER\n  5\n1\n330\n0\n100\nAcDbSymbolTable\n 70\n10\n  0\nLAYER\n  5\n27\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\n0\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n28\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nDefpoints\n 70\n0\n 62\n7\n  6\nContinuous\n290\n0\n370\n-3\n390\n13\n  0\nLAYER\n  5\n2F\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nSHEET\n 70\n0\n 62\n8\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n30\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nCUT_OUTLINE\n 70\n0\n 62\n1\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n31\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nPART\n 70\n0\n 62\n7\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n32\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nPOCKET\n 70\n0\n 62\n5\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n33\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nHINGE_DRILL\n 70\n0\n 62\n3\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n34\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nHINGE_BACK\n 70\n0\n 62\n6\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n35\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nTABS\n 70\n0\n 62\n3\n  6\nContinuous\n370\n-3\n390\n13\n  0\nLAYER\n  5\n36\n330\n1\n100\nAcDbSymbolTableRecord\n100\nAcDbLayerTableRecord\n  2\nLABEL\n 70\n0\n 62\n2\n  6\nContinuous\n370\n-3\n390\n13\n  0\nENDTAB\n  0\nTABLE\n  2\nSTYLE\n  5\n5\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n  0\nSTYLE\n  5\n29\n330\n5\n100\nAcDbSymbolTableRecord\n100\nAcDbTextStyleTableRecord\n  2\nStandard\n 70\n0\n 40\n0.0\n 41\n1.0\n 50\n0.0\n 71\n0\n 42\n2.5\n  3\ntxt\n  4\n\n  0\nENDTAB\n  0\nTABLE\n  2\nVIEW\n  5\n7\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nUCS\n  5\n6\n330\n0\n100\nAcDbSymbolTable\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nAPPID\n  5\n3\n330\n0\n100\nAcDbSymbolTable\n 70\n3\n  0\nAPPID\n  5\n2A\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nACAD\n 70\n0\n  0\nAPPID\n  5\n37\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nHATCHBACKGROUNDCOLOR\n 70\n0\n  0\nAPPID\n  5\n38\n330\n3\n100\nAcDbSymbolTableRecord\n100\nAcDbRegAppTableRecord\n  2\nEZDXF\n 70\n0\n  0\nENDTAB\n  0\nTABLE\n  2\nDIMSTYLE\n  5\n4\n330\n0\n100\nAcDbSymbolTable\n 70\n1\n100\nAcDbDimStyleTable\n  0\nDIMSTYLE\n105\n2B\n330\n4\n100\nAcDbSymbolTableRecord\n100\nAcDbDimStyleTableRecord\n  2\nStandard\n 70\n0\n  3\n\n  4\n\n 40\n1.0\n 41\n2.5\n 42\n0.625\n 43\n3.75\n 44\n1.25\n 45\n0.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n140\n2.5\n141\n2.5\n142\n0.0\n143\n0.03937007874\n144\n1.0\n145\n0.0\n146\n1.0\n147\n0.625\n148\n0.0\n 71\n0\n 72\n0\n 73\n0\n 74\n0\n 75\n0\n 76\n0\n 77\n1\n 78\n8\n 79\n3\n170\n0\n171\n3\n172\n1\n173\n0\n174\n0\n175\n0\n176\n0\n177\n0\n178\n0\n179\n2\n271\n2\n272\n2\n273\n2\n274\n3\n275\n0\n276\n0\n277\n2\n278\n44\n279\n0\n280\n0\n281\n0\n282\n0\n283\n0\n284\n8\n285\n0\n286\n0\n288\n0\n289\n3\n371\n-2\n372\n-2\n  0\nENDTAB\n  0\nTABLE\n  2\nBLOCK_RECORD\n  5\n9\n330\n0\n100\nAcDbSymbolTable\n 70\n2\n  0\nBLOCK_RECORD\n  5\n17\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Model_Space\n340\n1A\n  0\nBLOCK_RECORD\n  5\n1B\n330\n9\n100\nAcDbSymbolTableRecord\n100\nAcDbBlockTableRecord\n  2\n*Paper_Space\n340\n1E\n  0\nENDTAB\n  0\nENDSEC\n  0\nSECTION\n  2\nBLOCKS\n  0\nBLOCK\n  5\n18\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Model_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Model_Space\n  1\n\n  0\nENDBLK\n  5\n19\n330\n17\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nBLOCK\n  5\n1C\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockBegin\n  2\n*Paper_Space\n 70\n0\n 10\n0.0\n 20\n0.0\n 30\n0.0\n  3\n*Paper_Space\n  1\n\n  0\nENDBLK\n  5\n1D\n330\n1B\n100\nAcDbEntity\n  8\n0\n100\nAcDbBlockEnd\n  0\nENDSEC\n  0\nSECTION\n  2\nENTITIES\n  0\nENDSEC\n  0\nSECTION\n  2\nOBJECTS\n  0\nDICTIONARY\n  5\nA\n330\n0\n100\nAcDbDictionary\n281\n1\n  3\nACAD_COLOR\n350\nB\n  3\nACAD_GROUP\n350\nC\n  3\nACAD_LAYOUT\n350\nD\n  3\nACAD_MATERIAL\n350\nE\n  3\nACAD_MLEADERSTYLE\n350\nF\n  3\nACAD_MLINESTYLE\n350\n10\n  3\nACAD_PLOTSETTINGS\n350\n11\n  3\nACAD_PLOTSTYLENAME\n350\n12\n  3\nACAD_SCALELIST\n350\n14\n  3\nACAD_TABLESTYLE\n350\n15\n  3\nACAD_VISUALSTYLE\n350\n16\n  3\nEZDXF_META\n350\n2D\n  0\nDICTIONARY\n  5\nB\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nC\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\nD\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nModel\n350\n1A\n  3\nLayout1\n350\n1E\n  0\nDICTIONARY\n  5\nE\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nByBlock\n350\n1F\n  3\nByLayer\n350\n20\n  3\nGlobal\n350\n21\n  0\nDICTIONARY\n  5\nF\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n2C\n  0\nDICTIONARY\n  5\n10\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nStandard\n350\n22\n  0\nDICTIONARY\n  5\n11\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nACDBDICTIONARYWDFLT\n  5\n12\n330\nA\n100\nAcDbDictionary\n281\n1\n  3\nNormal\n350\n13\n100\nAcDbDictionaryWithDefault\n340\n13\n  0\nACDBPLACEHOLDER\n  5\n13\n330\n12\n  0\nDICTIONARY\n  5\n14\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n15\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nDICTIONARY\n  5\n16\n330\nA\n100\nAcDbDictionary\n281\n1\n  0\nLAYOUT\n  5\n1A\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n1024\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nModel\n 70\n1\n 71\n0\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n17\n  0\nLAYOUT\n  5\n1E\n330\nD\n100\nAcDbPlotSettings\n  1\n\n  4\nA3\n  6\n\n 40\n7.5\n 41\n20.0\n 42\n7.5\n 43\n20.0\n 44\n420.0\n 45\n297.0\n 46\n0.0\n 47\n0.0\n 48\n0.0\n 49\n0.0\n140\n0.0\n141\n0.0\n142\n1.0\n143\n1.0\n 70\n0\n 72\n1\n 73\n0\n 74\n5\n  7\n\n 75\n16\n 76\n0\n 77\n2\n 78\n300\n147\n1.0\n148\n0.0\n149\n0.0\n100\nAcDbLayout\n  1\nLayout1\n 70\n1\n 71\n1\n 10\n0.0\n 20\n0.0\n 11\n420.0\n 21\n297.0\n 12\n0.0\n 22\n0.0\n 32\n0.0\n 14\n1e+20\n 24\n1e+20\n 34\n1e+20\n 15\n-1e+20\n 25\n-1e+20\n 35\n-1e+20\n146\n0.0\n 13\n0.0\n 23\n0.0\n 33\n0.0\n 16\n1.0\n 26\n0.0\n 36\n0.0\n 17\n0.0\n 27\n1.0\n 37\n0.0\n 76\n1\n330\n1B\n  0\nMATERIAL\n  5\n1F\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByBlock\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n20\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nByLayer\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMATERIAL\n  5\n21\n102\n{ACAD_REACTORS\n330\nE\n102\n}\n330\nE\n100\nAcDbMaterial\n  1\nGlobal\n  2\n\n 70\n0\n 40\n1.0\n 71\n1\n 41\n1.0\n 91\n-1023410177\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 44\n0.5\n 73\n0\n 45\n1.0\n 46\n1.0\n 77\n1\n  4\n\n 78\n1\n 79\n1\n170\n1\n 48\n1.0\n171\n1\n  6\n\n172\n1\n173\n1\n174\n1\n140\n1.0\n141\n1.0\n175\n1\n  7\n\n176\n1\n177\n1\n178\n1\n143\n1.0\n179\n1\n  8\n\n270\n1\n271\n1\n272\n1\n145\n1.0\n146\n1.0\n273\n1\n  9\n\n274\n1\n275\n1\n276\n1\n 42\n1.0\n 72\n1\n  3\n\n 73\n1\n 74\n1\n 75\n1\n 94\n63\n  0\nMLINESTYLE\n  5\n22\n102\n{ACAD_REACTORS\n330\n10\n102\n}\n330\n10\n100\nAcDbMlineStyle\n  2\nStandard\n 70\n0\n  3\n\n 62\n256\n 51\n90.0\n 52\n90.0\n 71\n2\n 49\n0.5\n 62\n256\n  6\nBYLAYER\n 49\n-0.5\n 62\n256\n  6\nBYLAYER\n  0\nMLEADERSTYLE\n  5\n2C\n102\n{ACAD_REACTORS\n330\nF\n102\n}\n330\nF\n100\nAcDbMLeaderStyle\n179\n2\n170\n2\n171\n1\n172\n0\n 90\n2\n 40\n0.0\n 41\n0.0\n173\n1\n 91\n-1056964608\n 92\n-2\n290\n1\n 42\n2.0\n291\n1\n 43\n8.0\n  3\nStandard\n 44\n4.0\n300\n\n342\n29\n174\n1\n175\n1\n176\n0\n178\n1\n 93\n-1056964608\n 45\n4.0\n292\n0\n297\n0\n 46\n4.0\n 94\n-1056964608\n 47\n1.0\n 49\n1.0\n140\n1.0\n294\n1\n141\n0.0\n177\n0\n142\n1.0\n295\n0\n296\n0\n143\n3.75\n271\n0\n272\n9\n273\n9\n  0\nDICTIONARY\n  5\n2D\n330\nA\n100\nAcDbDictionary\n280\n1\n281\n1\n  3\nCREATED_BY_EZDXF\n350\n2E\n  3\nWRITTEN_BY_EZDXF\n350\n39\n  0\nDICTIONARYVAR\n  5\n2E\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-29T12:37:55.561548+00:00\n  0\nDICTIONARYVAR\n  5\n39\n330\n2D\n100\nDictionaryVariables\n280\n0\n  1\n1.4.5 @ 2026-12-29T12:37:55.562378+00:00\n  0\nENDSEC\n  0\nEOF\n";
+function dxfExport(result,S){
+  let h=0x200; const H=()=>(h++).toString(16).toUpperCase(); const E=[]; const OWN='17';
+  const f=v=>(Math.round(v*1000)/1000).toString();
+  const poly=(pts,layer)=>{E.push('0','LWPOLYLINE','5',H(),'330',OWN,'100','AcDbEntity','8',layer,'100','AcDbPolyline','90',String(pts.length),'70','1'); pts.forEach(p=>E.push('10',f(p[0]),'20',f(p[1])));};
+  const rect=(x0,y0,x1,y1,layer)=>poly([[x0,y0],[x1,y0],[x1,y1],[x0,y1]],layer);
+  const circ=(x,y,r,layer)=>E.push('0','CIRCLE','5',H(),'330',OWN,'100','AcDbEntity','8',layer,'100','AcDbCircle','10',f(x),'20',f(y),'30','0','40',f(r));
+  const text=(x,y,ht,t)=>E.push('0','TEXT','5',H(),'330',OWN,'100','AcDbEntity','8','LABEL','100','AcDbText','10',f(x),'20',f(y),'30','0','40',f(ht),'1',t,'100','AcDbText');
+  result.sheets.forEach((sh,si)=>{
+    const oy=si*(S.sheetW+300);
+    rect(0,oy,S.sheetL,oy+S.sheetW,'SHEET'); text(0,oy+S.sheetW+40,40,'SHEET '+(si+1));
+    sh.placed.forEach((pl,i)=>{
+      const r=placedRect(pl), fe=partFeatures(pl.it,S), rad=S.d1/2;
+      rect(r.x,oy+r.y,r.x+r.w,oy+r.y+r.h,'PART');
+      rect(r.x-rad,oy+r.y-rad,r.x+r.w+rad,oy+r.y+r.h+rad,'CUT_OUTLINE');
+      if(fe.pocket){const a=mapUV(pl,fe.pocket.u0,fe.pocket.v0),b=mapUV(pl,fe.pocket.u1,fe.pocket.v1); rect(Math.min(a.x,b.x),oy+Math.min(a.y,b.y),Math.max(a.x,b.x),oy+Math.max(a.y,b.y),'POCKET');}
+      fe.holes.forEach(hh=>{const p=mapUV(pl,hh.u,hh.v); circ(p.x,oy+p.y,hh.d/2,'HINGE_DRILL');});
+      (fe.backHoles||[]).forEach(hh=>{const p=mapUV(pl,hh.u,hh.v); circ(p.x,oy+p.y,hh.d/2,'HINGE_BACK');});
+      const ht=Math.max(15,Math.min(40,Math.min(r.w,r.h)/6));
+      text(r.x+10,oy+r.y+10,ht,'P'+(i+1)+' '+pl.it.L+'x'+pl.it.W);
+    });
+  });
+  let t=DXF_TPL.replace('ENTITIES\n  0\nENDSEC','ENTITIES\n'+E.map((v,k)=>k%2===0?(v.length<3?' '.repeat(3-v.length)+v:v):v).join('\n')+'\n  0\nENDSEC');
+  t=t.replace(/(\$HANDSEED\n  5\n)[0-9A-F]+/,'$1'+h.toString(16).toUpperCase());
+  return t;
+}
+/* DXF import: returns [{name,L,W}] */
+function dxfParse(txt){
+  const ln=txt.split(/\r?\n/); const pairs=[]; for(let i=0;i+1<ln.length;i+=2) pairs.push([parseInt(ln[i].trim()),ln[i+1].trim()]);
+  let unit=1; for(let i=0;i<pairs.length;i++){ if(pairs[i][1]==='$INSUNITS'&&pairs[i+1]){ if(pairs[i+1][1]==='1') unit=25.4; else if(pairs[i+1][1]==='5') unit=10; else if(pairs[i+1][1]==='6') unit=1000; } }
+  let i=0; while(i<pairs.length&&!(pairs[i][0]===2&&pairs[i][1]==='ENTITIES')) i++;
+  const ents=[]; let cur=null;
+  for(;i<pairs.length;i++){const [c,v]=pairs[i]; if(c===0){ if(v==='ENDSEC')break; cur={type:v,g:[]}; ents.push(cur);} else if(cur) cur.g.push([c,v]); }
+  const shapes=[]; const segs=[];
+  const num=(e,c)=>{const x=e.g.find(p=>p[0]===c); return x?parseFloat(x[1]):0;};
+  const layer=e=>{const x=e.g.find(p=>p[0]===8); return x?x[1]:'0';};
+  for(let k=0;k<ents.length;k++){const e=ents[k];
+    if(e.type==='LWPOLYLINE'){const xs=[],ys=[]; e.g.forEach(p=>{if(p[0]===10)xs.push(+p[1]); if(p[0]===20)ys.push(+p[1]);}); const closed=(num(e,70)&1)===1;
+      if(closed||(xs.length>2&&Math.hypot(xs[0]-xs[xs.length-1],ys[0]-ys[ys.length-1])<0.05)) shapes.push({layer:layer(e),x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)});
+      else for(let j=1;j<xs.length;j++) segs.push([xs[j-1],ys[j-1],xs[j],ys[j],layer(e)]);}
+    else if(e.type==='POLYLINE'){const closed=(num(e,70)&1)===1; const xs=[],ys=[]; let j=k+1; for(;j<ents.length&&ents[j].type==='VERTEX';j++){xs.push(num(ents[j],10));ys.push(num(ents[j],20));} k=j;
+      if(xs.length>1){ if(closed||Math.hypot(xs[0]-xs[xs.length-1],ys[0]-ys[ys.length-1])<0.05) shapes.push({layer:layer(e),x0:Math.min(...xs),x1:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys)}); else for(let q=1;q<xs.length;q++) segs.push([xs[q-1],ys[q-1],xs[q],ys[q],layer(e)]);}}
+    else if(e.type==='CIRCLE'){const x=num(e,10),y=num(e,20),r=num(e,40); shapes.push({layer:layer(e),x0:x-r,x1:x+r,y0:y-r,y1:y+r,circle:true});}
+    else if(e.type==='LINE') segs.push([num(e,10),num(e,20),num(e,11),num(e,21),layer(e)]);
+    else if(e.type==='ARC'){const x=num(e,10),y=num(e,20),r=num(e,40),a0=num(e,50)*Math.PI/180,a1=num(e,51)*Math.PI/180; segs.push([x+r*Math.cos(a0),y+r*Math.sin(a0),x+r*Math.cos(a1),y+r*Math.sin(a1),layer(e),{x,y,r,a0,a1}]);}
+  }
+  /* join segments into closed loops (union-find on endpoints) */
+  if(segs.length){
+    const key=(x,y)=>Math.round(x*20)+','+Math.round(y*20); const par={}; const deg={};
+    const fnd=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a];}return a;};
+    segs.forEach(s=>{const a=key(s[0],s[1]),b=key(s[2],s[3]); [a,b].forEach(n=>{if(!(n in par))par[n]=n; deg[n]=(deg[n]||0)+1;}); par[fnd(a)]=fnd(b);});
+    const comp={}; segs.forEach(s=>{const r=fnd(key(s[0],s[1])); const c=comp[r]=comp[r]||{x0:1e18,x1:-1e18,y0:1e18,y1:-1e18,nodes:new Set(),layer:s[4]};
+      const pts=[[s[0],s[1]],[s[2],s[3]]]; if(s[5]){const A=s[5]; let a1=A.a1; if(a1<A.a0)a1+=2*Math.PI; for(let t=0;t<=16;t++){const a=A.a0+(a1-A.a0)*t/16; pts.push([A.x+A.r*Math.cos(a),A.y+A.r*Math.sin(a)]);}}
+      pts.forEach(p=>{c.x0=Math.min(c.x0,p[0]);c.x1=Math.max(c.x1,p[0]);c.y0=Math.min(c.y0,p[1]);c.y1=Math.max(c.y1,p[1]);}); c.nodes.add(key(s[0],s[1])); c.nodes.add(key(s[2],s[3]));});
+    Object.values(comp).forEach(c=>{ if([...c.nodes].every(n=>deg[n]%2===0)) shapes.push(c); });
+  }
+  /* our own export: prefer PART layer */
+  let use=shapes; if(shapes.some(s=>s.layer==='PART')) use=shapes.filter(s=>s.layer==='PART');
+  else use=shapes.filter(s=>!['SHEET','CUT_OUTLINE','POCKET','HINGE_DRILL','HINGE_BACK','LABEL'].includes(s.layer));
+  const outer=use.filter((a,i)=>!use.some((b,j)=>j!==i&&b.x0<=a.x0+0.01&&b.y0<=a.y0+0.01&&b.x1>=a.x1-0.01&&b.y1>=a.y1-0.01&&((b.x1-b.x0)*(b.y1-b.y0)>(a.x1-a.x0)*(a.y1-a.y0)+0.01||j<i)));
+  return outer.map(sh=>{const a=(sh.x1-sh.x0)*unit,b=(sh.y1-sh.y0)*unit; return {name:sh.layer,L:Math.round(Math.max(a,b)*10)/10,W:Math.round(Math.min(a,b)*10)/10};}).filter(p=>p.L>1&&p.W>1);
+}
+
+if(typeof module!=='undefined'){module.exports={dxfExport,dxfParse,gcodeDoorBack,packSheets,gcodeSheet,partFeatures,mapUV,placedRect,hingeCount};}
 </script>
 <script>
 /* ===== UI ===== */
@@ -340,14 +414,45 @@ document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
   if(b.dataset.s==='nest') run();
 });
 
-const NUMS=['sheetL','sheetW','thick','margin','gap','t1','d1','t2','d2','t3','d3','over','step1','f1','fz','s1','tabH','tabL','tabA','inset','pdepth','pstep','pover','f2','s2','hEdge','hEnd','hDepth','f3','s3','safeZ'];
+const NUMS=['sheetL','sheetW','thick','margin','gap','over','tabH','tabL','tabA','inset','pdepth','pover','hEdge','hEnd','hDepth','safeZ'];
+const TTYPES=['فرز تخت','فرز کامپرشن (Up/Down)','فرز سرگرد','فرز V','مته','مته لولا (فورستنر)'];
+let tools=[{t:1,name:'فرز تخت ۶ برش',type:'فرز کامپرشن (Up/Down)',d:6,rpm:18000,feed:6000,plunge:1500,step:8},
+ {t:2,name:'فرز تخت ۶ کف‌تراشی',type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:5},
+ {t:3,name:'مته لولا ۳۵',type:'مته لولا (فورستنر)',d:35,rpm:6000,feed:3000,plunge:1200,step:13}];
+let ops={cut:1,pocket:2,hinge:3};
+function toolByT(t){return tools.find(x=>x.t==t)||tools[0];}
+function renderTools(){
+  const box=$('tlist'); box.innerHTML='';
+  tools.forEach((t,i)=>{const d=document.createElement('div'); d.className='pc';
+    d.innerHTML=`<span class="num">T${t.t}</span>
+<label class="nm">نام<input value="${String(t.name).replace(/"/g,'&quot;')}" data-k="name"></label>
+<label>شماره T<input type="number" inputmode="numeric" value="${t.t}" data-k="t"></label>
+<label>قطر mm<input type="number" inputmode="decimal" value="${t.d}" data-k="d"></label>
+<label>دور rpm<input type="number" inputmode="numeric" value="${t.rpm}" data-k="rpm"></label>
+<label class="nm">نوع<select data-k="type">${TTYPES.map(x=>`<option${x===t.type?' selected':''}>${x}</option>`).join('')}</select></label>
+<label>پیشروی mm/min<input type="number" inputmode="numeric" value="${t.feed}" data-k="feed"></label>
+<label>فرورفتن mm/min<input type="number" inputmode="numeric" value="${t.plunge}" data-k="plunge"></label>
+<label>عمق هر پاس mm<input type="number" inputmode="decimal" value="${t.step}" data-k="step"></label>
+<div class="r2"><button class="btn x del" data-del="${i}">✕ حذف تیغ</button></div>`;
+    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; t[k]=k==='name'||k==='type'?el.value:(parseFloat(el.value)||0); if(k==='t'||k==='name'||k==='d'){renderTools();} fillOps(); save(); result=null;});
+    d.querySelector('[data-del]').onclick=()=>{if(tools.length<2)return alert('حداقل یک تیغ لازم است'); tools.splice(i,1); renderTools(); fillOps(); save(); result=null;};
+    box.appendChild(d);});
+  fillOps();
+}
+function fillOps(){
+  [['opCut','cut'],['opPocket','pocket'],['opHinge','hinge']].forEach(([id,k])=>{const el=$(id); el.innerHTML=tools.map(t=>`<option value="${t.t}"${t.t==ops[k]?' selected':''}>T${t.t} · ${t.name} · Ø${t.d}</option>`).join(''); if(!tools.some(t=>t.t==ops[k])){ops[k]=tools[0].t; el.value=ops[k];}});
+}
 function settings(){
   const S={}; NUMS.forEach(k=>S[k]=parseFloat($(k).value)||0);
+  const tc=toolByT(ops.cut),tp=toolByT(ops.pocket),th=toolByT(ops.hinge);
+  Object.assign(S,{t1:tc.t,d1:tc.d,s1:tc.rpm,f1:tc.feed,fz:tc.plunge,step1:tc.step||8, t2:tp.t,d2:tp.d,s2:tp.rpm,f2:tp.feed,pstep:tp.step||5, t3:th.t,d3:th.d,s3:th.rpm,f3:th.plunge});
   S.climb=$('climb').value==='1'; S.tabs=$('tabs').checked; S.backHinge=$('backHinge').checked; S.g43=$('g43').checked; S.rotAll=$('rotAll').value==='1'; S.ext=$('ext').value;
   return S;
 }
-function save(){const s={}; NUMS.forEach(k=>s[k]=$(k).value); ['climb','rotAll','ext'].forEach(k=>s[k]=$(k).value); s.tabs=$('tabs').checked; s.g43=$('g43').checked; s.backHinge=$('backHinge').checked; localStorage.setItem(LS,JSON.stringify({parts,s}));}
-function load(){try{const d=JSON.parse(localStorage.getItem(LS)||'null'); if(!d)return false; parts=d.parts||[]; const s=d.s||{}; Object.keys(s).forEach(k=>{const el=$(k); if(!el)return; if(el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k];}); return true;}catch(e){return false;}}
+function save(){const s={}; NUMS.forEach(k=>s[k]=$(k).value); ['climb','rotAll','ext'].forEach(k=>s[k]=$(k).value); s.tabs=$('tabs').checked; s.g43=$('g43').checked; s.backHinge=$('backHinge').checked; localStorage.setItem(LS,JSON.stringify({parts,s,tools,ops}));}
+function projectObj(){save(); return Object.assign({app:'cutmaster',v:2},JSON.parse(localStorage.getItem(LS)));}
+function applyProject(d){ parts=d.parts||[]; if(d.tools&&d.tools.length) tools=d.tools; if(d.ops) ops=d.ops; const s=d.s||{}; Object.keys(s).forEach(k=>{const el=$(k); if(!el)return; if(el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k];}); }
+function load(){try{const d=JSON.parse(localStorage.getItem(LS)||'null'); if(!d)return false; applyProject(d); return true;}catch(e){return false;}}
 
 function defaults(type){return type==='door'?{hinge:'right',pocket:true}:type==='drawer'?{hinge:'none',pocket:true}:{hinge:'none',pocket:false};}
 function addPart(p){const t=p.type||'body'; parts.push(Object.assign({name:'قطعه',L:600,W:400,qty:1,type:t,rot:true},defaults(t),p)); }
@@ -395,6 +500,17 @@ $('doPaste').onclick=()=>{
   $('paste').value=''; render(); save();
 };
 NUMS.concat(['backHinge','climb','tabs','g43','rotAll','ext']).forEach(k=>$(k).addEventListener('change',()=>{save();result=null;}));
+[['opCut','cut'],['opPocket','pocket'],['opHinge','hinge']].forEach(([id,k])=>$(id).addEventListener('change',()=>{ops[k]=parseFloat($(id).value); save(); result=null;}));
+$('addT').onclick=()=>{const n=Math.max(0,...tools.map(t=>t.t))+1; tools.push({t:n,name:'تیغ '+n,type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:6}); renderTools(); save();};
+$('expJ').onclick=()=>dlText(JSON.stringify(projectObj(),null,1),'cutmaster-project.json');
+$('impJ').onchange=e=>{const f=e.target.files[0]; if(!f)return; f.text().then(t=>{try{const d=JSON.parse(t); if(!d.parts)throw 0; applyProject(d); render(); renderTools(); save(); result=null; alert('پروژه وارد شد');}catch(x){alert('فایل پروژه معتبر نیست');} e.target.value='';});};
+$('expD').onclick=()=>{run(); if(!result||!result.sheets.length)return alert('اول قطعه وارد کنید'); dlText(dxfExport(result,result.S),'cutmaster-R2000.dxf');};
+$('impD').onchange=e=>{const f=e.target.files[0]; if(!f)return; f.text().then(t=>{let ps=[]; try{ps=dxfParse(t);}catch(x){} e.target.value='';
+  if(!ps.length){$('impMsg').innerHTML='<span class="warn">شکل بسته‌ای پیدا نشد. فایل باید DXF متنی (ASCII) باشد.</span>';return;}
+  const g={}; ps.forEach(p=>{const k=p.L+'x'+p.W; (g[k]=g[k]||{n:p.name,L:p.L,W:p.W,q:0}).q++;});
+  Object.values(g).forEach((x,i)=>addPart({name:(x.n&&x.n!=='0'?x.n:'DXF')+' '+(i+1),L:x.L,W:x.W,qty:x.q,type:'body'}));
+  render(); save(); result=null; $('impMsg').innerHTML=`<span class="ok">${ps.length} قطعه (${Object.keys(g).length} اندازه) به لیست اضافه شد. نوع قطعه‌ها را در لیست تنظیم کنید.</span>`;});};
+$('impC').onchange=e=>{e.target.value=''; $('impMsg').innerHTML='<span class="warn">فایل CDR (کورل) فرمت بسته و اختصاصی است و در مرورگر خوانده نمی‌شود. در CorelDRAW از منوی File ← Export، نوع فایل را DXF (نسخه 2000 یا R12) بگذارید و همان را اینجا وارد کنید.</span>';};
 
 function run(){
   const S=settings(); const items=[]; const warns=[];
@@ -459,7 +575,7 @@ $('dlAll').onclick=()=>{if(!result)run(); if(!result)return; result.sheets.forEa
 $('showG').onclick=()=>{const g=$('gview'); g.style.display=g.style.display==='none'?'block':'none'; if(!result)run(); draw();};
 
 if(!load()) { $('sample').click(); }
-render();
+render(); renderTools();
 }
 </script>
 </body>
