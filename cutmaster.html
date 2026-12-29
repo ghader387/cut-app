@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>کات‌مستر | چیدمان MDF و جی‌کد CNC</title>
+<style>
+:root{--bg:#f3f5f7;--card:#fff;--fg:#14202b;--mut:#5b6b78;--acc:#e8711c;--acc2:#1f7a5c;--line:#dfe4e8;--err:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161c;--card:#17212a;--fg:#e8eef2;--mut:#9fb0bd;--line:#2a3742}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--fg);font-family:Vazirmatn,Tahoma,system-ui,sans-serif;font-size:14.5px;line-height:1.8;padding-bottom:env(safe-area-inset-bottom)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0}header h1 span{color:var(--acc)}header small{color:var(--mut)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:46px;z-index:4}
+nav button{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:12px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15.5px;margin:0 0 8px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mut)}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-top:2px;min-width:0}
+input[type=checkbox]{width:18px;height:18px;margin:0}
+.chk{flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border-bottom:1px solid var(--line);padding:5px 3px;text-align:center}th{color:var(--mut);font-weight:500}
+td input,td select{width:100%;padding:4px 5px}td input.n{max-width:80px}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;margin:3px}
+.btn.g{background:var(--acc2)}.btn.o{background:transparent;color:var(--fg);border:1px solid var(--line)}.btn.x{background:transparent;color:var(--err);padding:4px 8px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.scroll{overflow-x:auto}
+canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;touch-action:pan-y}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--mut);margin:6px 0}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:4px;vertical-align:middle}
+.warn{color:var(--err);font-size:13px}.ok{color:var(--acc2)}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:260px;overflow:auto;direction:ltr;text-align:left;font-size:11.5px}
+.sheets{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.note{font-size:12.5px;color:var(--mut)}
+.pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
+.pc>*{min-width:0}.pc label input:not([type=checkbox]),.pc label select{width:100%}body{overflow-x:hidden}.pc .full{grid-column:1/-1}.pc .r2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
+.pc .num{position:absolute;top:-9px;right:10px;background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:0 7px}
+.pc .del{margin-inline-start:auto}
+@media (max-width:520px){.pc{grid-template-columns:1fr 1fr 0.8fr}.pc .nm{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><h1>✂️ کات<span>‌مستر</span></h1><small>ابعاد ← چیدمان ورق ← جی‌کد CNC (رادونیکس)</small></header>
+<nav id="nav">
+<button data-s="parts" class="on">📋 قطعات</button>
+<button data-s="set">⚙️ ماشین و ابزار</button>
+<button data-s="nest">🗂️ چیدمان و جی‌کد</button>
+</nav>
+<main>
+
+<section id="s-parts" class="on">
+<div class="card">
+<h2>لیست قطعات</h2>
+<p class="note">طول = ارتفاع قطعه (برای درب، سمت لولا روی طول است). نوع «درب» و «کشو» کف‌تراشی دارند؛ لولا فقط برای درب.</p>
+<div id="plist"></div>
+<div class="row" style="margin-top:8px">
+<button class="btn" id="addP">➕ قطعه</button>
+<button class="btn o" id="sample">نمونه کابینت</button>
+<button class="btn o" id="clearP">پاک کردن همه</button>
+</div>
+</div>
+<div class="card">
+<h2>ورود سریع (چسباندن)</h2>
+<p class="note">هر خط: نام، طول، عرض، تعداد، نوع (بدنه/درب/کشو). مثال: <code>درب,700,397,2,درب</code></p>
+<textarea id="paste" rows="4" style="width:100%"></textarea>
+<button class="btn o" id="doPaste">افزودن به لیست</button>
+</div>
+</section>
+
+<section id="s-set">
+<div class="card"><h2>ورق</h2><div class="grid">
+<label>طول ورق (X) mm<input type="number" id="sheetL" value="3660"></label>
+<label>عرض ورق (Y) mm<input type="number" id="sheetW" value="1830"></label>
+<label>ضخامت mm<input type="number" id="thick" value="16" step="0.1"></label>
+<label>حاشیه دور ورق mm<input type="number" id="margin" value="10"></label>
+<label>فاصله بین قطعات mm<input type="number" id="gap" value="10"></label>
+<label>جهت چیدمان<select id="rotAll"><option value="1">چرخش آزاد</option><option value="0">بدون چرخش (رگه)</option></select></label>
+</div></div>
+
+<div class="card"><h2>ابزارها (تعویض خودکار ابزار)</h2><div class="grid">
+<label>ابزار برش (T)<input type="number" id="t1" value="1"></label>
+<label>قطر تیغ برش mm<input type="number" id="d1" value="6" step="0.1"></label>
+<label>ابزار کف‌تراشی (T)<input type="number" id="t2" value="2"></label>
+<label>قطر تیغ کف‌تراشی mm<input type="number" id="d2" value="6" step="0.1"></label>
+<label>ابزار سوراخ لولا (T)<input type="number" id="t3" value="3"></label>
+<label>قطر مته لولا mm<input type="number" id="d3" value="35" step="0.1"></label>
+<label class="chk"><input type="checkbox" id="backHinge" checked> لولای درب‌های کف‌تراشی‌شده: فایل جدا برای پشت درب</label>
+<label class="chk"><input type="checkbox" id="g43"> افزودن G43 H (جبران طول ابزار)</label>
+</div>
+<p class="note">اگر مته ۳۵ ندارید، شماره ابزار لولا را با ابزار برش یکی کنید؛ سوراخ با فرز دایره‌ای تراشیده می‌شود.</p></div>
+
+<div class="card"><h2>برش دور قطعه</h2><div class="grid">
+<label>عمق اضافه زیر ورق mm<input type="number" id="over" value="0.3" step="0.1"></label>
+<label>عمق هر پاس mm<input type="number" id="step1" value="8" step="0.5"></label>
+<label>سرعت پیشروی mm/min<input type="number" id="f1" value="6000"></label>
+<label>سرعت فرورفتن mm/min<input type="number" id="fz" value="1500"></label>
+<label>دور اسپیندل rpm<input type="number" id="s1" value="18000"></label>
+<label>جهت برش<select id="climb"><option value="1">موافق (Climb)</option><option value="0">مخالف (Conventional)</option></select></label>
+<label class="chk"><input type="checkbox" id="tabs" checked> پل نگهدارنده (Tab)</label>
+<label>ارتفاع پل mm<input type="number" id="tabH" value="2" step="0.5"></label>
+<label>طول پل mm<input type="number" id="tabL" value="10"></label>
+<label>پل فقط برای قطعه کوچکتر از (mm²)<input type="number" id="tabA" value="250000"></label>
+</div></div>
+
+<div class="card"><h2>کف‌تراشی درب و کشو</h2><div class="grid">
+<label>فاصله از لبه (حاشیه قاب) mm<input type="number" id="inset" value="60"></label>
+<label>عمق کف‌تراشی mm<input type="number" id="pdepth" value="5" step="0.5"></label>
+<label>عمق هر پاس mm<input type="number" id="pstep" value="5" step="0.5"></label>
+<label>همپوشانی مسیر %<input type="number" id="pover" value="45"></label>
+<label>سرعت پیشروی mm/min<input type="number" id="f2" value="5000"></label>
+<label>دور اسپیندل rpm<input type="number" id="s2" value="18000"></label>
+</div></div>
+
+<div class="card"><h2>سوراخ لولا</h2><div class="grid">
+<label>فاصله مرکز از لبه درب mm<input type="number" id="hEdge" value="22.5" step="0.5"></label>
+<label>فاصله از بالا/پایین mm<input type="number" id="hEnd" value="100"></label>
+<label>عمق سوراخ mm<input type="number" id="hDepth" value="13" step="0.5"></label>
+<label>سرعت فرورفتن mm/min<input type="number" id="f3" value="1200"></label>
+<label>دور اسپیندل rpm<input type="number" id="s3" value="6000"></label>
+</div><p class="note">تعداد لولا خودکار: تا ۹۰۰: ۲، تا ۱۶۰۰: ۳، بیشتر: ۴.</p></div>
+
+<div class="card"><h2>خروجی</h2><div class="grid">
+<label>ارتفاع امن Z mm<input type="number" id="safeZ" value="20"></label>
+<label>پسوند فایل<select id="ext"><option>nc</option><option>tap</option><option>cnc</option></select></label>
+</div><p class="note">صفر X/Y گوشه پایین‌چپ ورق و صفر Z روی سطح ورق است. قبل از اولین برش واقعی، فایل را در شبیه‌ساز رادونیکس یا با تیغ بالا (هوایی) تست کنید.</p></div>
+</section>
+
+<section id="s-nest">
+<div class="card">
+<div class="row"><button class="btn" id="run">🔄 محاسبه چیدمان</button><span id="stat" class="note"></span></div>
+<div id="warns" class="warn"></div>
+<div class="sheets" id="sheetBtns"></div>
+<div class="legend"><span><i style="background:#f6d7b8"></i>قطعه</span><span><i style="background:#9fc9e8"></i>کف‌تراشی</span><span><i style="background:#c0392b"></i>سوراخ لولا</span><span><i style="border:1px dashed #c0392b"></i>لولا پشت درب (فایل جدا)</span><span><i style="background:#2e7d32"></i>پل</span></div>
+<canvas id="cv" width="1400" height="720"></canvas>
+<div id="plegend" class="note"></div>
+<div class="row" style="margin-top:8px"><button class="btn g" id="dl">⬇️ دانلود جی‌کد این ورق</button><button class="btn g" id="dlAll">⬇️ همه ورق‌ها</button><button class="btn o" id="showG">نمایش جی‌کد</button></div>
+<pre id="gview" style="display:none"></pre>
+</div>
+<div class="card" id="backCard" style="display:none"><h2>پشت درب‌ها (سوراخ لولا)</h2>
+<p class="note">کف‌تراشی روی روی درب است و کاسه لولا پشت آن؛ پس بعد از برش، هر درب را رو به پایین روی میز بگذارید، طول در جهت X و گوشه پایین‌چپ درب روی صفر، و این فایل را اجرا کنید.</p>
+<div id="backList" class="row"></div></div>
+</section>
+</main>
+
+<script>
+/* ===== CORE (pure functions) ===== */
+const R3=v=>(Math.round(v*1000)/1000).toFixed(3).replace(/\.?0+$/,'')||'0';
+
+function hingeCount(L){return L<=900?2:L<=1600?3:4;}
+
+/* features in part-local coords: u along length L (0..L), v along width W (0..W) */
+function partFeatures(p,S){
+  const f={pocket:null,holes:[]};
+  if(p.pocket && (p.type==='door'||p.type==='drawer')){
+    const i=S.inset; const pu0=i,pu1=p.L-i,pv0=i,pv1=p.W-i;
+    if(pu1-pu0>S.d2*1.5 && pv1-pv0>S.d2*1.5) f.pocket={u0:pu0,u1:pu1,v0:pv0,v1:pv1};
+    else f.pocketSkipped=true;
+  }
+  if(p.type==='door' && (p.hinge==='left'||p.hinge==='right')){
+    const n=hingeCount(p.L), v=p.hinge==='left'?S.hEdge:p.W-S.hEdge;
+    const a=S.hEnd,b=p.L-S.hEnd;
+    const arr=[];
+    for(let k=0;k<n;k++){const u=n===1?p.L/2:a+(b-a)*k/(n-1); arr.push({u,v,d:S.d3,depth:S.hDepth});}
+    /* hinge cups are on the BACK; pocket is on the FRONT -> separate program after flipping */
+    if(f.pocket && S.backHinge!==false) f.backHoles=arr; else f.holes=arr;
+  }
+  return f;
+}
+
+/* MaxRects bin packing (best short side fit) */
+function packSheets(items,S){
+  const binW=S.sheetL-2*S.margin+S.gap, binH=S.sheetW-2*S.margin+S.gap;
+  const sorted=items.slice().sort((a,b)=>Math.max(b.L,b.W)-Math.max(a.L,a.W)||b.L*b.W-a.L*a.W);
+  const sheets=[]; const unplaced=[];
+  function newBin(){return {free:[{x:0,y:0,w:binW,h:binH}],placed:[]};}
+  function tryPlace(bin,it){
+    let best=null;
+    const opts=[{w:it.L+S.gap,h:it.W+S.gap,rot:false}];
+    if(it.rot) opts.push({w:it.W+S.gap,h:it.L+S.gap,rot:true});
+    for(const fr of bin.free) for(const o of opts){
+      if(o.w<=fr.w+1e-6&&o.h<=fr.h+1e-6){
+        const ss=Math.min(fr.w-o.w,fr.h-o.h), ls=Math.max(fr.w-o.w,fr.h-o.h);
+        if(!best||ss<best.ss||(ss===best.ss&&ls<best.ls)) best={x:fr.x,y:fr.y,w:o.w,h:o.h,rot:o.rot,ss,ls};
+      }
+    }
+    return best;
+  }
+  function split(bin,r){
+    const nf=[];
+    for(const fr of bin.free){
+      if(r.x>=fr.x+fr.w||r.x+r.w<=fr.x||r.y>=fr.y+fr.h||r.y+r.h<=fr.y){nf.push(fr);continue;}
+      if(r.x>fr.x) nf.push({x:fr.x,y:fr.y,w:r.x-fr.x,h:fr.h});
+      if(r.x+r.w<fr.x+fr.w) nf.push({x:r.x+r.w,y:fr.y,w:fr.x+fr.w-r.x-r.w,h:fr.h});
+      if(r.y>fr.y) nf.push({x:fr.x,y:fr.y,w:fr.w,h:r.y-fr.y});
+      if(r.y+r.h<fr.y+fr.h) nf.push({x:fr.x,y:r.y+r.h,w:fr.w,h:fr.y+fr.h-r.y-r.h});
+    }
+    bin.free=nf.filter((a,i)=>!nf.some((b,j)=>j!==i&&a.x>=b.x&&a.y>=b.y&&a.x+a.w<=b.x+b.w&&a.y+a.h<=b.y+b.h&&(j<i||a.x!==b.x||a.y!==b.y||a.w!==b.w||a.h!==b.h)));
+  }
+  for(const it of sorted){
+    if((it.L+S.gap>binW||it.W+S.gap>binH)&&(!it.rot||it.W+S.gap>binW||it.L+S.gap>binH)){unplaced.push(it);continue;}
+    let done=false;
+    for(const bin of sheets){const b=tryPlace(bin,it); if(b){bin.placed.push({it,x:b.x+S.margin,y:b.y+S.margin,rot:b.rot});split(bin,b);done=true;break;}}
+    if(!done){const bin=newBin(); const b=tryPlace(bin,it); if(b){bin.placed.push({it,x:b.x+S.margin,y:b.y+S.margin,rot:b.rot});split(bin,b);sheets.push(bin);} else unplaced.push(it);}
+  }
+  return {sheets,unplaced};
+}
+
+/* local (u,v) -> sheet (x,y). not rotated: x=px+u, y=py+v ; rotated: x=px+v, y=py+(L-u) */
+function mapUV(pl,u,v){const p=pl.it; return pl.rot?{x:pl.x+v,y:pl.y+(p.L-u)}:{x:pl.x+u,y:pl.y+v};}
+function placedRect(pl){const p=pl.it;return pl.rot?{x:pl.x,y:pl.y,w:p.W,h:p.L}:{x:pl.x,y:pl.y,w:p.L,h:p.W};}
+
+/* ===== G-code ===== */
+function gcodeSheet(sheet,S,idx,total){
+  const g=[]; const Z=S.safeZ; const out=s=>g.push(s);
+  out('%'); out(`(CUTMASTER SHEET ${idx+1}/${total})`); out(`(SHEET ${S.sheetL}x${S.sheetW} T=${S.thick} ORIGIN X0Y0=LOWER-LEFT Z0=TOP)`);
+  out('G21 G90 G17 G40 G49 G80'); out(`G0 Z${R3(Z)}`);
+  let curT=null;
+  function tool(t,s,label){ if(curT!==t){ if(curT!==null){ out(`M5`); out(`G0 Z${R3(Z)}`);} out(`(${label})`); out(`T${t} M6`); if(S.g43) out(`G43 H${t}`); curT=t; } out(`M3 S${s}`); out('G4 P2'); }
+  const parts=sheet.placed.map((pl,i)=>({pl,i,f:partFeatures(pl.it,S),r:placedRect(pl)}));
+
+  /* 1) POCKETS */
+  const pk=parts.filter(o=>o.f.pocket);
+  if(pk.length){
+    tool(S.t2,S.s2,`POCKET D${S.d2}`);
+    const rad=S.d2/2, so=Math.max(0.5,S.d2*(1-S.pover/100));
+    for(const o of pk){
+      const q=o.f.pocket; const a=mapUV(o.pl,q.u0,q.v0), b=mapUV(o.pl,q.u1,q.v1);
+      const x0=Math.min(a.x,b.x)+rad,x1=Math.max(a.x,b.x)-rad,y0=Math.min(a.y,b.y)+rad,y1=Math.max(a.y,b.y)-rad;
+      const rings=[]; let k=0;
+      while(true){const r={x0:x0+k*so,x1:x1-k*so,y0:y0+k*so,y1:y1-k*so}; if(r.x1-r.x0<0||r.y1-r.y0<0)break; rings.push(r);k++; if(k>2000)break;}
+      const last=rings[rings.length-1]; const cx=(last.x0+last.x1)/2, cy=(last.y0+last.y1)/2;
+      out(`(POCKET P${o.i+1} ${o.pl.it.name.replace(/[^A-Za-z0-9 _-]/g,'')})`);
+      const layers=Math.max(1,Math.ceil(S.pdepth/S.pstep));
+      for(let L=1;L<=layers;L++){
+        const z=-Math.min(S.pdepth,L*S.pstep);
+        out(`G0 Z${R3(Z)}`); out(`G0 X${R3(cx)} Y${R3(cy)}`); out(`G0 Z2`); out(`G1 Z${R3(z)} F${S.fz}`);
+        for(let j=rings.length-1;j>=0;j--){
+          const r=rings[j];
+          const pts=S.climb?[[r.x0,r.y0],[r.x1,r.y0],[r.x1,r.y1],[r.x0,r.y1]]:[[r.x0,r.y0],[r.x0,r.y1],[r.x1,r.y1],[r.x1,r.y0]];
+          /* inside pocket: climb = CCW */
+          out(`G1 X${R3(pts[0][0])} Y${R3(pts[0][1])} F${S.f2}`);
+          for(let t=1;t<4;t++) out(`G1 X${R3(pts[t][0])} Y${R3(pts[t][1])}`);
+          out(`G1 X${R3(pts[0][0])} Y${R3(pts[0][1])}`);
+        }
+      }
+      out(`G0 Z${R3(Z)}`);
+    }
+  }
+
+  /* 2) HINGE HOLES */
+  const hs=[]; parts.forEach(o=>o.f.holes.forEach(h=>hs.push({o,h,p:mapUV(o.pl,h.u,h.v)})));
+  if(hs.length){
+    const useDrill=S.t3!==S.t1;
+    tool(useDrill?S.t3:S.t1,useDrill?S.s3:S.s1,useDrill?`HINGE DRILL D${S.d3}`:`HINGE HELICAL D${S.d3} WITH T${S.t1}`);
+    hs.sort((a,b)=>a.p.x-b.p.x||a.p.y-b.p.y);
+    for(const {h,p} of hs){
+      out(`G0 X${R3(p.x)} Y${R3(p.y)}`); out('G0 Z2');
+      if(useDrill){ out(`G1 Z${R3(-h.depth)} F${S.f3}`); out('G4 P0.3'); out(`G0 Z${R3(Z)}`); }
+      else{
+        const r=(h.d-S.d1)/2, so=S.d1*0.45, layers=Math.max(1,Math.ceil(h.depth/3));
+        for(let L=1;L<=layers;L++){const z=-Math.min(h.depth,L*3);
+          out(`G1 X${R3(p.x)} Y${R3(p.y)} F${S.f1}`); out(`G1 Z${R3(z)} F${S.fz}`);
+          for(let rr=Math.min(so,r);;rr=Math.min(rr+so,r)){ out(`G1 X${R3(p.x+rr)} Y${R3(p.y)} F${S.f1}`); out(`G3 X${R3(p.x+rr)} Y${R3(p.y)} I${R3(-rr)} J0`); if(rr>=r)break; }
+        }
+        out(`G0 Z${R3(Z)}`);
+      }
+    }
+  }
+
+  /* 3) PROFILE CUTS (small parts first) */
+  tool(S.t1,S.s1,`PROFILE D${S.d1}`);
+  const rad=S.d1/2, depth=S.thick+S.over;
+  const order=parts.slice().sort((a,b)=>a.r.w*a.r.h-b.r.w*b.r.h);
+  for(const o of order){
+    const r=o.r; const x0=r.x-rad,x1=r.x+r.w+rad,y0=r.y-rad,y1=r.y+r.h+rad;
+    /* outside contour: climb = CW (tool on left) */
+    const pts=S.climb?[[x0,y0],[x0,y1],[x1,y1],[x1,y0]]:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+    const useTabs=S.tabs && r.w*r.h<S.tabA; const tabTop=-(depth-S.tabH);
+    out(`(PROFILE P${o.i+1} ${o.pl.it.name.replace(/[^A-Za-z0-9 _-]/g,'')} ${R3(r.w)}x${R3(r.h)})`);
+    out(`G0 Z${R3(Z)}`); out(`G0 X${R3(pts[0][0])} Y${R3(pts[0][1])}`); out('G0 Z2');
+    const layers=Math.max(1,Math.ceil(depth/S.step1));
+    for(let L=1;L<=layers;L++){
+      const z=-Math.min(depth,L*S.step1);
+      out(`G1 Z${R3(z)} F${S.fz}`);
+      const tabbing=useTabs && z<tabTop;
+      for(let t=1;t<=4;t++){
+        const A=pts[t-1],B=pts[t%4]; const len=Math.hypot(B[0]-A[0],B[1]-A[1]);
+        if(tabbing && len>120){
+          const tl=S.tabL+S.d1, s0=(len-tl)/2/len, s1=(len+tl)/2/len;
+          const P=s=>[A[0]+(B[0]-A[0])*s,A[1]+(B[1]-A[1])*s];
+          const p0=P(s0),p1=P(s1);
+          out(`G1 X${R3(p0[0])} Y${R3(p0[1])} F${S.f1}`); out(`G1 Z${R3(tabTop)} F${S.fz}`);
+          out(`G1 X${R3(p1[0])} Y${R3(p1[1])} F${S.f1}`); out(`G1 Z${R3(z)} F${S.fz}`);
+        }
+        out(`G1 X${R3(B[0])} Y${R3(B[1])} F${S.f1}`);
+      }
+    }
+    out(`G0 Z${R3(Z)}`);
+  }
+  out('M5'); out(`G0 Z${R3(Z)}`); out('G0 X0 Y0'); out('M30'); out('%');
+  return g.join('\n');
+}
+
+/* back-face hinge program for one door: door face-down, origin X0Y0 = door lower-left corner, length along X.
+   Flipping about the long axis mirrors v: y = W - v */
+function gcodeDoorBack(p,S,label){
+  const f=partFeatures(p,S); const hs=f.backHoles||[]; const Z=S.safeZ; const g=[]; const out=s=>g.push(s);
+  out('%'); out(`(CUTMASTER DOOR BACK ${label} ${p.L}x${p.W} HINGE-${String(p.hinge).toUpperCase()})`);
+  out('(PLACE DOOR FACE DOWN, LENGTH ALONG X, ORIGIN X0Y0 = DOOR LOWER-LEFT, Z0 = TOP OF DOOR)');
+  out('G21 G90 G17 G40 G49 G80'); out(`G0 Z${R3(Z)}`);
+  const useDrill=S.t3!==S.t1;
+  out(`T${useDrill?S.t3:S.t1} M6`); if(S.g43) out(`G43 H${useDrill?S.t3:S.t1}`); out(`M3 S${useDrill?S.s3:S.s1}`); out('G4 P2');
+  for(const h of hs){ const x=h.u, y=p.W-h.v;
+    out(`G0 X${R3(x)} Y${R3(y)}`); out('G0 Z2');
+    if(useDrill){ out(`G1 Z${R3(-h.depth)} F${S.f3}`); out('G4 P0.3'); out(`G0 Z${R3(Z)}`); }
+    else{ const r=(h.d-S.d1)/2, so=S.d1*0.45, layers=Math.max(1,Math.ceil(h.depth/3));
+      for(let L=1;L<=layers;L++){const z=-Math.min(h.depth,L*3); out(`G1 X${R3(x)} Y${R3(y)} F${S.f1}`); out(`G1 Z${R3(z)} F${S.fz}`);
+        for(let rr=Math.min(so,r);;rr=Math.min(rr+so,r)){ out(`G1 X${R3(x+rr)} Y${R3(y)} F${S.f1}`); out(`G3 X${R3(x+rr)} Y${R3(y)} I${R3(-rr)} J0`); if(rr>=r)break; } }
+      out(`G0 Z${R3(Z)}`); }
+  }
+  out('M5'); out(`G0 Z${R3(Z)}`); out('G0 X0 Y0'); out('M30'); out('%');
+  return g.join('\n');
+}
+
+if(typeof module!=='undefined'){module.exports={gcodeDoorBack,packSheets,gcodeSheet,partFeatures,mapUV,placedRect,hingeCount};}
+</script>
+<script>
+/* ===== UI ===== */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+const LS='cutmaster_v1';
+const TYPES={body:'بدنه',door:'درب',drawer:'کشو'};
+let parts=[], result=null, cur=0;
+
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id==='s-'+b.dataset.s));
+  if(b.dataset.s==='nest') run();
+});
+
+const NUMS=['sheetL','sheetW','thick','margin','gap','t1','d1','t2','d2','t3','d3','over','step1','f1','fz','s1','tabH','tabL','tabA','inset','pdepth','pstep','pover','f2','s2','hEdge','hEnd','hDepth','f3','s3','safeZ'];
+function settings(){
+  const S={}; NUMS.forEach(k=>S[k]=parseFloat($(k).value)||0);
+  S.climb=$('climb').value==='1'; S.tabs=$('tabs').checked; S.backHinge=$('backHinge').checked; S.g43=$('g43').checked; S.rotAll=$('rotAll').value==='1'; S.ext=$('ext').value;
+  return S;
+}
+function save(){const s={}; NUMS.forEach(k=>s[k]=$(k).value); ['climb','rotAll','ext'].forEach(k=>s[k]=$(k).value); s.tabs=$('tabs').checked; s.g43=$('g43').checked; s.backHinge=$('backHinge').checked; localStorage.setItem(LS,JSON.stringify({parts,s}));}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS)||'null'); if(!d)return false; parts=d.parts||[]; const s=d.s||{}; Object.keys(s).forEach(k=>{const el=$(k); if(!el)return; if(el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k];}); return true;}catch(e){return false;}}
+
+function defaults(type){return type==='door'?{hinge:'right',pocket:true}:type==='drawer'?{hinge:'none',pocket:true}:{hinge:'none',pocket:false};}
+function addPart(p){const t=p.type||'body'; parts.push(Object.assign({name:'قطعه',L:600,W:400,qty:1,type:t,rot:true},defaults(t),p)); }
+
+function render(){
+  const box=$('plist'); box.innerHTML='';
+  if(!parts.length) box.innerHTML='<p class="note">هنوز قطعه‌ای نیست.</p>';
+  parts.forEach((p,i)=>{
+    const d=document.createElement('div'); d.className='pc';
+    d.innerHTML=`<span class="num">${i+1}</span>
+<label class="nm">نام<input value="${String(p.name).replace(/"/g,'&quot;')}" data-k="name"></label>
+<label>طول mm<input type="number" inputmode="decimal" value="${p.L}" data-k="L"></label>
+<label>عرض mm<input type="number" inputmode="decimal" value="${p.W}" data-k="W"></label>
+<label>تعداد<input type="number" inputmode="numeric" value="${p.qty}" data-k="qty"></label>
+<div class="r2">
+<label>نوع<select data-k="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${p.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
+${p.type==='door'?`<label>لولا<select data-k="hinge"><option value="none">ندارد</option><option value="right"${p.hinge==='right'?' selected':''}>راست</option><option value="left"${p.hinge==='left'?' selected':''}>چپ</option></select></label>`:''}
+${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.pocket?' checked':''}> کف‌تراشی</label>`:''}
+<label class="chk"><input type="checkbox" data-k="rot"${p.rot?' checked':''}> اجازه چرخش</label>
+<button class="btn x del" data-del="${i}">✕ حذف</button></div>`;
+    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{
+      const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:el.value;
+      if(['L','W','qty'].includes(k)) v=parseFloat(v)||0;
+      p[k]=v; if(k==='type'){Object.assign(p,defaults(v)); render();} save(); result=null;
+    });
+    d.querySelector('[data-del]').onclick=()=>{parts.splice(i,1);render();save();result=null;};
+    box.appendChild(d);
+  });
+}
+
+$('addP').onclick=()=>{addPart({});render();save();};
+$('clearP').onclick=()=>{if(confirm('همه قطعات پاک شود؟')){parts=[];render();save();}};
+$('sample').onclick=()=>{
+  [['بدنه کناری',720,560,2,'body'],['کف و سقف',768,560,2,'body'],['طبقه',766,540,1,'body'],['پشت‌بند',768,100,2,'body'],
+   ['درب',716,397,2,'door'],['جلوی کشو',196,796,1,'drawer']].forEach(a=>addPart({name:a[0],L:a[1],W:a[2],qty:a[3],type:a[4]}));
+  parts.filter(p=>p.type==='door').forEach((p,i)=>{}); render();save();
+};
+$('doPaste').onclick=()=>{
+  const map={'بدنه':'body','درب':'door','در':'door','کشو':'drawer'};
+  $('paste').value.split(/\n/).map(l=>l.trim()).filter(Boolean).forEach(l=>{
+    const a=l.split(/[,،\t;]+/).map(s=>s.trim()); if(a.length<3)return;
+    const L=parseFloat(a[1]),W=parseFloat(a[2]); if(!L||!W)return;
+    addPart({name:a[0]||'قطعه',L,W,qty:parseInt(a[3])||1,type:map[a[4]]||'body'});
+  });
+  $('paste').value=''; render(); save();
+};
+NUMS.concat(['backHinge','climb','tabs','g43','rotAll','ext']).forEach(k=>$(k).addEventListener('change',()=>{save();result=null;}));
+
+function run(){
+  const S=settings(); const items=[]; const warns=[];
+  parts.forEach((p,pi)=>{for(let q=0;q<Math.max(0,Math.round(p.qty));q++) items.push(Object.assign({},p,{rot:p.rot&&S.rotAll,pid:pi,name:(p.name||'P')+(p.qty>1?' #'+(q+1):'')}));
+    if(p.pocket&&p.type!=='body'&&(p.L-2*S.inset<S.d2*1.5||p.W-2*S.inset<S.d2*1.5)) warns.push(`«${p.name}» برای کف‌تراشی با حاشیه ${S.inset} کوچک است؛ کف‌تراشی نمی‌شود.`);
+    if(p.type==='door'&&p.hinge!=='none'&&p.L<2*S.hEnd+40) warns.push(`«${p.name}» برای لولا کوتاه است.`);
+  });
+  if(!items.length){$('stat').textContent='قطعه‌ای وارد نشده.';$('warns').innerHTML='';$('sheetBtns').innerHTML='';clearCv();return;}
+  result=packSheets(items,S); result.S=S;
+  result.unplaced.forEach(u=>warns.push(`«${u.name}» (${u.L}×${u.W}) در ورق جا نمی‌شود.`));
+  const area=items.reduce((s,p)=>s+p.L*p.W,0)-result.unplaced.reduce((s,p)=>s+p.L*p.W,0);
+  const use=result.sheets.length?area/(result.sheets.length*S.sheetL*S.sheetW)*100:0;
+  $('stat').innerHTML=`<b>${result.sheets.length}</b> ورق · ${items.length-result.unplaced.length} قطعه · بهره‌وری ${use.toFixed(1)}٪`;
+  $('warns').innerHTML=warns.map(w=>'⚠️ '+w).join('<br>');
+  const sb=$('sheetBtns'); sb.innerHTML='';
+  result.sheets.forEach((s,i)=>{const b=document.createElement('button'); b.className='btn o'; b.textContent='ورق '+(i+1); b.onclick=()=>{cur=i;draw();}; sb.appendChild(b);});
+  cur=Math.min(cur,result.sheets.length-1); if(cur<0)cur=0; draw();
+  const groups={}; parts.forEach(p=>{const f=partFeatures(p,S); if(f.backHoles&&f.backHoles.length&&p.qty>0){const k=[p.L,p.W,p.hinge].join('|'); (groups[k]=groups[k]||{p,qty:0}).qty+=Math.round(p.qty);}});
+  const bl=$('backList'); bl.innerHTML=''; const keys=Object.keys(groups); $('backCard').style.display=keys.length?'block':'none';
+  keys.forEach((k,i)=>{const {p,qty}=groups[k]; const b=document.createElement('button'); b.className='btn g';
+    b.textContent=`⬇️ ${p.name} ${p.L}×${p.W} لولا ${p.hinge==='left'?'چپ':'راست'} (${qty} عدد)`;
+    b.onclick=()=>dlText(gcodeDoorBack(p,S,'D'+(i+1)),`cutmaster-door${i+1}-back-${p.L}x${p.W}.${S.ext}`); bl.appendChild(b);});
+}
+function dlText(txt,name){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt.replace(/\n/g,'\r\n')],{type:'text/plain'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+$('run').onclick=run;
+
+function clearCv(){const c=$('cv').getContext('2d'); c.clearRect(0,0,1400,720);}
+function draw(){
+  if(!result||!result.sheets.length){clearCv();return;}
+  const S=result.S, sh=result.sheets[cur], cv=$('cv'), c=cv.getContext('2d');
+  const pad=20, sc=Math.min((cv.width-2*pad)/S.sheetL,(cv.height-2*pad)/S.sheetW);
+  cv.height=Math.round(S.sheetW*sc+2*pad);
+  const X=x=>pad+x*sc, Y=y=>cv.height-pad-y*sc;
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+  c.fillStyle='#efe6d8';c.strokeStyle='#8a7a66';c.lineWidth=1.5;c.fillRect(X(0),Y(S.sheetW),S.sheetL*sc,S.sheetW*sc);c.strokeRect(X(0),Y(S.sheetW),S.sheetL*sc,S.sheetW*sc);
+  sh.placed.forEach((pl,i)=>{
+    const r=placedRect(pl), f=partFeatures(pl.it,S);
+    c.fillStyle='#f6d7b8';c.strokeStyle='#b5651d';c.fillRect(X(r.x),Y(r.y+r.h),r.w*sc,r.h*sc);c.strokeRect(X(r.x),Y(r.y+r.h),r.w*sc,r.h*sc);
+    if(f.pocket){const a=mapUV(pl,f.pocket.u0,f.pocket.v0),b=mapUV(pl,f.pocket.u1,f.pocket.v1);
+      const x0=Math.min(a.x,b.x),x1=Math.max(a.x,b.x),y0=Math.min(a.y,b.y),y1=Math.max(a.y,b.y);
+      c.fillStyle='#9fc9e8';c.fillRect(X(x0),Y(y1),(x1-x0)*sc,(y1-y0)*sc);}
+    c.strokeStyle='#c0392b'; c.setLineDash([3,3]); (f.backHoles||[]).forEach(h=>{const p=mapUV(pl,h.u,h.v);c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(2,h.d/2*sc),0,7);c.stroke();}); c.setLineDash([]);
+    c.fillStyle='#c0392b'; f.holes.forEach(h=>{const p=mapUV(pl,h.u,h.v);c.beginPath();c.arc(X(p.x),Y(p.y),Math.max(2,h.d/2*sc),0,7);c.fill();});
+    if(S.tabs&&r.w*r.h<S.tabA){c.fillStyle='#2e7d32';const t=Math.max(3,S.tabL*sc);
+      [[r.x+r.w/2,r.y],[r.x+r.w/2,r.y+r.h],[r.x,r.y+r.h/2],[r.x+r.w,r.y+r.h/2]].forEach(([x,y],k)=>{const len=k<2?r.w:r.h; if(len+S.d1>120) c.fillRect(X(x)-t/2,Y(y)-t/2,t,t);});}
+    const fs=Math.max(14,Math.min(34,r.w*sc/7,r.h*sc/3));c.fillStyle='#14202b';c.font=`bold ${fs}px Tahoma`;c.textAlign='center';
+    c.fillText(`${i+1}`,X(r.x+r.w/2),Y(r.y+r.h/2)-2);
+    c.fillStyle='#5b6b78';c.font=`${fs*0.85}px Tahoma`;c.fillText(`${pl.it.L}×${pl.it.W}${pl.rot?' ↻':''}`,X(r.x+r.w/2),Y(r.y+r.h/2)+fs);
+  });
+  c.fillStyle='#c0392b';c.beginPath();c.arc(X(0),Y(0),5,0,7);c.fill();c.font='12px Tahoma';c.textAlign='left';c.fillText('X0 Y0',X(0)+6,Y(0)-6);
+  $('plegend').innerHTML=sh.placed.map((pl,i)=>`<b>${i+1}</b> ${pl.it.name} (${pl.it.L}×${pl.it.W})`).join(' · ');
+  document.querySelectorAll('#sheetBtns button').forEach((b,i)=>b.className=i===cur?'btn':'btn o');
+  if($('gview').style.display!=='none') $('gview').textContent=gcodeSheet(sh,S,cur,result.sheets.length);
+}
+function download(i){
+  const S=result.S, txt=gcodeSheet(result.sheets[i],S,i,result.sheets.length);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt.replace(/\n/g,'\r\n')],{type:'text/plain'}));
+  a.download=`cutmaster-sheet${i+1}.${S.ext}`; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+$('dl').onclick=()=>{if(!result)run(); if(result&&result.sheets.length) download(cur);};
+$('dlAll').onclick=()=>{if(!result)run(); if(!result)return; result.sheets.forEach((s,i)=>setTimeout(()=>download(i),i*700));};
+$('showG').onclick=()=>{const g=$('gview'); g.style.display=g.style.display==='none'?'block':'none'; if(!result)run(); draw();};
+
+if(!load()) { $('sample').click(); }
+render();
+}
+</script>
+</body>
+</html>
