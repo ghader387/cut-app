@@ -179,14 +179,11 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <label>شروع از پایین mm<input type="number" id="pinStart" value="96"></label>
 <label>فاصله آخرین سوراخ تا بالا mm<input type="number" id="pinEnd" value="96"></label>
 <label>گام سوراخ‌ها mm<input type="number" id="pinStep" value="32"></label>
+<label>تعداد سوراخ در هر ستون (۰ = تا بالا)<input type="number" id="pinCount" value="0"></label>
 </div>
-<div class="grid" style="margin-top:8px">
-<label>مته الیت<select id="opDow"></select></label>
-<label>قطر الیت mm<input type="number" id="dowelD" value="8" step="0.5"></label>
-<label>عمق الیت mm<input type="number" id="dowelDepth" value="12" step="0.5"></label>
-<label>فاصله الیت از لبه جلو/عقب mm<input type="number" id="dowelEdge" value="37"></label>
-<label>حداکثر فاصله بین الیت‌ها mm<input type="number" id="dowelMax" value="200"></label>
-</div>
+<h2 style="margin-top:12px">انواع اتصال (الیت / اتصال خاص)</h2>
+<p class="note">هر نوع الیت یا اتصال را با قطر، عمق، فاصله‌ها و مته‌اش تعریف کنید؛ در هر بدنه نوع اتصال را انتخاب کنید. «تعداد در هر ردیف» اگر خالی/صفر باشد، از «حداکثر فاصله» استفاده می‌شود.</p>
+<div id="clist"></div><button class="btn o" id="addC">➕ نوع اتصال جدید</button>
 <p class="note">سوراخ‌ها روی بدنه‌های کناری‌اند و نسبت به جلو/عقب و بالا/پایین قرینه‌اند، پس برای بدنه چپ و راست یک برنامه کافی است. الیت روی سطح بدنه در محل اتصال کف و سقف (نصف ضخامت ورق از لبه) سوراخ می‌شود؛ سوراخ الیتِ لبه‌ی کف/سقف/طبقه ثابت با فرز سه‌محور تخت ممکن نیست و باید با دریل افقی یا شابلون زده شود. اگر قطر تیغ کوچک‌تر از سوراخ باشد، دایره‌ای تراشیده می‌شود.</p></div>
 
 <div class="card"><h2>خروجی جی‌کد</h2><div class="grid">
@@ -288,11 +285,23 @@ function packSheets(items,S,stockIn){
 function partFeatures(p,S){
   const f={pocket:null,holes:[],drills:[]};
   if(p.type==='body'){
-    if(p.pins&&S.pinStep>0){ const e=S.pinEdge; const vs=p.W>2*e+10?[e,p.W-e]:[p.W/2];
-      for(let u=S.pinStart;u<=p.L-S.pinEnd+1e-6;u+=S.pinStep) vs.forEach(v=>f.drills.push({u,v,d:S.pinD,depth:S.pinDepth,kind:'pin'})); }
-    if(p.dowels){ const e=S.dowelEdge, us=[S.thick/2,p.L-S.thick/2]; let vs=p.W>2*e+10?[e,p.W-e]:[p.W/2];
-      if(p.W-2*e>S.dowelMax){ const n=Math.ceil((p.W-2*e)/S.dowelMax); vs=[]; for(let k=0;k<=n;k++) vs.push(e+(p.W-2*e)*k/n); }
-      (p.dowelMid>0?us.concat(String(p.dowelMid).split(/[,،\s]+/).map(Number).filter(x=>x>0&&x<p.L)):us).forEach(u=>vs.forEach(v=>f.drills.push({u,v,d:S.dowelD,depth:S.dowelDepth,kind:'dowel'}))); }
+    if(p.pins){
+      const st=+p.pinStartP||S.pinStart, step=+p.pinStepP||S.pinStep, cnt=Math.round(+p.pinCountP||S.pinCount||0), endM=S.pinEnd, e=S.pinEdge;
+      const vs=p.W>2*e+10?[e,p.W-e]:[p.W/2]; const us=[];
+      if(step>0) for(let u=st,k=0;u<=p.L-(cnt>0?S.thick/2:endM)+1e-6&&(cnt<=0||k<cnt);u+=step,k++) us.push(u);
+      us.forEach(u=>vs.forEach(v=>f.drills.push({u,v,d:S.pinD,depth:S.pinDepth,kind:'pin',g:'pin'})));
+    }
+    const cid=p.conn!=null&&p.conn!==''?p.conn:(p.dowels?((S.conns&&S.conns[0])||{}).id:null);
+    const C=cid!=null&&S.conns?S.conns.find(c=>String(c.id)===String(cid)):null;
+    if(C){
+      const e=+C.edge||37, off=(C.end===''||C.end==null||+C.end<=0)?S.thick/2:+C.end;
+      let us=[off,p.L-off]; if(p.dowelMid) us=us.concat(String(p.dowelMid).split(/[,،\s]+/).map(Number).filter(x=>x>0&&x<p.L));
+      let vs; const span=p.W-2*e;
+      if(span<=10) vs=[p.W/2];
+      else if(+C.count>=1){ const n=Math.round(+C.count); vs=n===1?[p.W/2]:Array.from({length:n},(_,k)=>e+span*k/(n-1)); }
+      else { const n=Math.max(1,Math.ceil(span/(+C.max||200))); vs=Array.from({length:n+1},(_,k)=>e+span*k/n); }
+      us.forEach(u=>vs.forEach(v=>f.drills.push({u,v,d:+C.d,depth:+C.depth,kind:'dowel',g:'c'+C.id,tool:+C.tool,name:C.name})));
+    }
   }
   if(p.pocket && (p.type==='door'||p.type==='drawer')){
     const i=S.inset; const pu0=i,pu1=p.L-i,pv0=i,pv1=p.W-i;
@@ -371,16 +380,20 @@ function gcodeSheet(sheet,S,idx,total){
     }
   }
 
-  /* 2b) SHELF-PIN & DOWEL HOLES */
-  [['pin',S.tPin,S.dPin,S.sPin,S.fPin,'SHELF PIN'],['dowel',S.tDow,S.dDow,S.sDow,S.fDow,'DOWEL']].forEach(([kind,T,TD,SP,FP,lab])=>{
-    const L=[]; parts.forEach(o=>o.f.drills.filter(h=>h.kind===kind).forEach(h=>L.push({h,p:mapUV(o.pl,h.u,h.v)})));
-    if(!L.length) return; const hd=L[0].h.d;
-    if(TD>hd+0.01){ out(`(SKIP ${lab} D${hd}: TOOL T${T} D${TD} TOO BIG)`); return; }
-    const helical=TD<hd-0.01; tool(T,SP,`${lab} D${hd} ${helical?'HELICAL ':''}T${T} D${TD}`);
+  /* 2b) SHELF-PIN & CONNECTOR (DOWEL) HOLES, grouped by hole type */
+  const TL=S.tools||[]; const tk=t=>TL.find(x=>x.t==t)||{t:t,d:0,rpm:6000,plunge:1500};
+  const grp={}; parts.forEach(o=>o.f.drills.forEach(h=>{(grp[h.g]=grp[h.g]||[]).push({h,p:mapUV(o.pl,h.u,h.v)});}));
+  Object.keys(grp).sort((a,b)=>a==='pin'?-1:b==='pin'?1:a.localeCompare(b)).forEach(gk=>{
+    const L=grp[gk], h0=L[0].h, hd=h0.d;
+    const T=gk==='pin'?S.tPin:h0.tool, tl=gk==='pin'?{t:S.tPin,d:S.dPin,rpm:S.sPin,plunge:S.fPin}:tk(T);
+    const lab=gk==='pin'?'SHELF PIN':('CONNECTOR '+String(h0.name||gk).replace(/[^A-Za-z0-9 _.-]/g,'').trim()).trim();
+    const TD=+tl.d||0, FP=+tl.plunge||1500;
+    if(TD>hd+0.01||TD<=0){ out(`(SKIP ${lab} D${hd}: TOOL T${T} D${TD} NOT SUITABLE)`); return; }
+    const helical=TD<hd-0.01; tool(T,+tl.rpm||6000,`${lab} D${hd} DEPTH ${h0.depth} ${helical?'HELICAL ':''}T${T} D${TD}`);
     L.sort((a,b)=>a.p.x-b.p.x||a.p.y-b.p.y);
     for(const {h,p} of L){
       out(`G0 X${R3(p.x)} Y${R3(p.y)}`); out('G0 Z2');
-      if(!helical){ const st=Math.max(2,Math.min(h.depth,TD*1.5)); for(let z=st;;z=Math.min(h.depth,z+st)){ out(`G1 Z${R3(-z)} F${FP}`); if(z<h.depth) out('G0 Z1'); if(z>=h.depth)break; out(`G0 Z${R3(-z+0.5)}`);} out(`G0 Z${R3(Z)}`); }
+      if(!helical){ const st=Math.max(2,Math.min(h.depth,TD*1.5)); for(let z=st;;z=Math.min(h.depth,z+st)){ out(`G1 Z${R3(-z)} F${FP}`); if(z>=h.depth)break; out('G0 Z1'); out(`G0 Z${R3(-z+0.5)}`);} out(`G0 Z${R3(Z)}`); }
       else{ const r=(hd-TD)/2, layers=Math.max(1,Math.ceil(h.depth/2)); for(let k=1;k<=layers;k++){const z=-Math.min(h.depth,k*2); out(`G1 X${R3(p.x+r)} Y${R3(p.y)} F${FP}`); out(`G1 Z${R3(z)} F${S.fz}`); out(`G3 X${R3(p.x+r)} Y${R3(p.y)} I${R3(-r)} J0 F${S.f1}`);} out(`G0 Z${R3(Z)}`); }
     }
   });
@@ -525,7 +538,8 @@ let tools=[{t:1,name:'فرز تخت ۶ برش',type:'فرز کامپرشن (Up/D
  {t:3,name:'مته لولا ۳۵',type:'مته لولا (فورستنر)',d:35,rpm:6000,feed:3000,plunge:1200,step:13},
  {t:4,name:'مته ۵ طبقه‌خور',type:'مته',d:5,rpm:6000,feed:3000,plunge:1500,step:12},
  {t:5,name:'مته ۸ الیت',type:'مته',d:8,rpm:6000,feed:3000,plunge:1500,step:12}];
-let ops={cut:1,pocket:2,hinge:3,pin:4,dow:5};
+let ops={cut:1,pocket:2,hinge:3,pin:4};
+let conns=[{id:1,name:'الیت ۸ معمولی',d:8,depth:12,end:'',edge:37,count:0,max:200,tool:5}];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=n=>Number(n).toLocaleString('fa-IR',{maximumFractionDigits:2});
 
@@ -538,23 +552,26 @@ function show(id){
   window.scrollTo(0,0);
 }
 
-const NUMS=['pinD','pinDepth','pinEdge','pinStart','pinEnd','pinStep','dowelD','dowelDepth','dowelEdge','dowelMax','thick','margin','gap','kerf','trim','minOff','over','tabH','tabL','tabA','inset','pdepth','pover','hEdge','hEnd','hDepth','safeZ'];
+const NUMS=['pinD','pinDepth','pinEdge','pinStart','pinEnd','pinStep','pinCount','thick','margin','gap','kerf','trim','minOff','over','tabH','tabL','tabA','inset','pdepth','pover','hEdge','hEnd','hDepth','safeZ'];
 const SELS=['mode','climb','ext','rotAll'], CHKS=['backHinge','tabs','g43'];
 function toolByT(t){return tools.find(x=>x.t==t)||tools[0];}
 function settings(){
   const S={}; NUMS.forEach(k=>S[k]=parseFloat($(k).value)||0);
   S.mode=$('mode').value; S.climb=$('climb').value==='1'; S.rotAll=$('rotAll').value==='1'; S.ext=$('ext').value;
   CHKS.forEach(k=>S[k]=$(k).checked);
-  const tc=toolByT(ops.cut),tp=toolByT(ops.pocket),th=toolByT(ops.hinge),tpi=toolByT(ops.pin),tdo=toolByT(ops.dow);
-  Object.assign(S,{tPin:tpi.t,dPin:tpi.d,sPin:tpi.rpm,fPin:tpi.plunge,tDow:tdo.t,dDow:tdo.d,sDow:tdo.rpm,fDow:tdo.plunge});
+  const tc=toolByT(ops.cut),tp=toolByT(ops.pocket),th=toolByT(ops.hinge),tpi=toolByT(ops.pin);
+  Object.assign(S,{tPin:tpi.t,dPin:tpi.d,sPin:tpi.rpm,fPin:tpi.plunge,conns,tools});
   Object.assign(S,{t1:tc.t,d1:tc.d,s1:tc.rpm,f1:tc.feed,fz:tc.plunge,step1:tc.step||8,t2:tp.t,d2:tp.d,s2:tp.rpm,f2:tp.feed,pstep:tp.step||5,t3:th.t,d3:th.d,s3:th.rpm,f3:th.plunge});
   return S;
 }
-function snapshot(){const s={}; NUMS.concat(SELS).forEach(k=>s[k]=$(k).value); CHKS.forEach(k=>s[k]=$(k).checked); return {app:'cutmaster',v:3,name:projName,parts,stock,tools,ops,s};}
+function snapshot(){const s={}; NUMS.concat(SELS).forEach(k=>s[k]=$(k).value); CHKS.forEach(k=>s[k]=$(k).checked); return {app:'cutmaster',v:4,name:projName,parts,stock,tools,ops,conns,s};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(snapshot()));}catch(e){}}
 function applyProject(d){
   parts=d.parts||[]; if(d.stock&&d.stock.length) stock=d.stock; if(d.tools&&d.tools.length) tools=d.tools; if(d.ops) ops=Object.assign({},ops,d.ops); projName=d.name||'';
-  [[5,'pin','مته ۵ طبقه‌خور'],[8,'dow','مته ۸ الیت']].forEach(([dd,k,nm])=>{ let t=tools.find(x=>x.t==ops[k]&&x.d==dd)||tools.find(x=>x.d==dd&&/مته/.test(x.type)); if(!t){const n=Math.max(0,...tools.map(x=>x.t))+1; t={t:n,name:nm,type:'مته',d:dd,rpm:6000,feed:3000,plunge:1500,step:12}; tools.push(t);} ops[k]=t.t; });
+  const ens=(dd,nm)=>{ let t=tools.find(x=>x.d==dd&&/مته/.test(x.type)); if(!t){const n=Math.max(0,...tools.map(x=>x.t))+1; t={t:n,name:nm,type:'مته',d:dd,rpm:6000,feed:3000,plunge:1500,step:12}; tools.push(t);} return t; };
+  if(!tools.some(x=>x.t==ops.pin&&x.d==5)) ops.pin=ens(5,'مته ۵ طبقه‌خور').t;
+  if(d.conns&&d.conns.length) conns=d.conns; else { const o=d.s||{}; conns=[{id:1,name:'الیت ۸ معمولی',d:+o.dowelD||8,depth:+o.dowelDepth||12,end:'',edge:+o.dowelEdge||37,count:0,max:+o.dowelMax||200,tool:0}]; }
+  conns.forEach(c=>{ if(!tools.some(x=>x.t==c.tool)) c.tool=ens(+c.d||8,'مته '+(c.d||8)).t; });
   const s=d.s||{}; if(!d.stock&&s.sheetL) stock=[{name:'ورق',L:+s.sheetL,W:+s.sheetW||1830,qty:50}];
   Object.keys(s).forEach(k=>{const el=$(k); if(!el)return; if(el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k];});
   $('pname').value=projName; modeUI();
@@ -595,13 +612,15 @@ function render(){
 <div class="r2">
 <label>نوع<select data-k="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${p.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
 ${p.type==='door'?`<label>لولا<select data-k="hinge"><option value="none">ندارد</option><option value="right"${p.hinge==='right'?' selected':''}>راست</option><option value="left"${p.hinge==='left'?' selected':''}>چپ</option></select></label>`:''}
-${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.pocket?' checked':''}> کف‌تراشی</label>`:`<label class="chk"><input type="checkbox" data-k="pins"${p.pins?' checked':''}> طبقه‌خور</label><label class="chk"><input type="checkbox" data-k="dowels"${p.dowels?' checked':''}> الیت کف/سقف</label>${p.dowels?`<label style="max-width:150px">الیت طبقه ثابت (ارتفاع‌ها)<input value="${esc(p.dowelMid||'')}" data-k="dowelMid" placeholder="مثلاً 360"></label>`:''}`}
+${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.pocket?' checked':''}> کف‌تراشی</label>`:`<label class="chk"><input type="checkbox" data-k="pins"${p.pins?' checked':''}> طبقه‌خور</label>${p.pins?`<label style="max-width:90px">شروع<input type="number" inputmode="decimal" value="${p.pinStartP||''}" data-k="pinStartP" placeholder="پیش‌فرض"></label><label style="max-width:90px">گام<input type="number" inputmode="decimal" value="${p.pinStepP||''}" data-k="pinStepP" placeholder="پیش‌فرض"></label><label style="max-width:90px">تعداد<input type="number" inputmode="numeric" value="${p.pinCountP||''}" data-k="pinCountP" placeholder="پیش‌فرض"></label>`:''}<label>اتصال کف/سقف<select data-k="conn"><option value="">ندارد</option>${conns.map(c=>`<option value="${c.id}"${String(p.conn!=null&&p.conn!==''?p.conn:(p.dowels&&conns[0]?conns[0].id:''))===String(c.id)?' selected':''}>${esc(c.name)} Ø${c.d}</option>`).join('')}</select></label>${(p.conn||p.dowels)?`<label style="max-width:150px">طبقه ثابت (ارتفاع‌ها)<input value="${esc(p.dowelMid||'')}" data-k="dowelMid" placeholder="مثلاً 360"></label>`:''}`}
 <label class="chk"><input type="checkbox" data-k="rot"${p.rot?' checked':''}> چرخش</label>
 <button class="btn x del" data-dup="${i}" title="تکثیر">⧉</button><button class="btn x" data-del="${i}" title="حذف">✕</button></div>`;
     d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{
       const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:el.value;
       if(['L','W','qty'].includes(k)) v=parseFloat(v)||0;
-      p[k]=v; if(k==='type'||k==='dowels'){if(k==='type')Object.assign(p,defaults(v)); render();} dirty();
+      if(['pinStartP','pinStepP','pinCountP'].includes(k)) v=v===''?'':(parseFloat(v)||'');
+      if(k==='conn') p.dowels=false;
+      p[k]=v; if(k==='type'||k==='conn'||k==='pins'){if(k==='type')Object.assign(p,defaults(v)); render();} dirty();
     });
     d.querySelector('[data-del]').onclick=()=>{parts.splice(i,1);render();dirty();};
     d.querySelector('[data-dup]').onclick=()=>{parts.splice(i+1,0,JSON.parse(JSON.stringify(p)));render();dirty();};
@@ -612,7 +631,7 @@ ${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.
 $('addP').onclick=()=>{addPart({});render();dirty(); const l=$('plist').lastElementChild; if(l) l.scrollIntoView({block:'center'});};
 $('clearP').onclick=()=>{if(confirm('همه قطعات پاک شود؟')){parts=[];render();dirty();}};
 $('sample').onclick=()=>{
-  [['S1','بدنه کناری',720,560,2,'body',{pins:true,dowels:true}],['S2','کف و سقف',768,560,2,'body'],['S3','طبقه',766,540,1,'body'],['S4','پشت‌بند',768,100,2,'body'],
+  [['S1','بدنه کناری',720,560,2,'body',{pins:true,conn:1}],['S2','کف و سقف',768,560,2,'body'],['S3','طبقه',766,540,1,'body'],['S4','پشت‌بند',768,100,2,'body'],
    ['D1','درب',716,397,2,'door'],['K1','جلوی کشو',196,796,1,'drawer']].forEach(a=>addPart(Object.assign({code:a[0],name:a[1],L:a[2],W:a[3],qty:a[4],type:a[5]},a[6]||{})));
   render();dirty();
 };
@@ -643,14 +662,32 @@ function renderTools(){
     d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; t[k]=k==='name'||k==='type'?el.value:(parseFloat(el.value)||0); if(k==='t') renderTools(); fillOps(); dirty();});
     d.querySelector('[data-del]').onclick=()=>{if(tools.length<2)return alert('حداقل یک تیغ لازم است'); tools.splice(i,1); renderTools(); dirty();};
     box.appendChild(d);});
-  fillOps();
+  fillOps(); if(typeof renderConns==='function'&&$('clist')) renderConns();
 }
 function fillOps(){
-  [['opCut','cut'],['opPocket','pocket'],['opHinge','hinge'],['opPin','pin'],['opDow','dow']].forEach(([id,k])=>{const el=$(id); if(!tools.some(t=>t.t==ops[k])) ops[k]=tools[0].t;
+  [['opCut','cut'],['opPocket','pocket'],['opHinge','hinge'],['opPin','pin']].forEach(([id,k])=>{const el=$(id); if(!tools.some(t=>t.t==ops[k])) ops[k]=tools[0].t;
     el.innerHTML=tools.map(t=>`<option value="${t.t}"${t.t==ops[k]?' selected':''}>T${t.t} · ${esc(t.name)} · Ø${t.d}</option>`).join('');});
 }
+function renderConns(){
+  const box=$('clist'); box.innerHTML='';
+  conns.forEach((c,i)=>{const d=document.createElement('div'); d.className='pc';
+    d.innerHTML=`<span class="num">${i+1}</span>
+<label class="nm">نام<input value="${esc(c.name)}" data-k="name"></label>
+<label>قطر سوراخ mm<input type="number" inputmode="decimal" value="${c.d}" data-k="d"></label>
+<label>عمق mm<input type="number" inputmode="decimal" value="${c.depth}" data-k="depth"></label>
+<label>فاصله از لبه کف/سقف mm<input type="number" inputmode="decimal" value="${c.end}" data-k="end" placeholder="نصف ضخامت"></label>
+<label>فاصله از لبه جلو/عقب mm<input type="number" inputmode="decimal" value="${c.edge}" data-k="edge"></label>
+<label>تعداد در هر ردیف<input type="number" inputmode="numeric" value="${c.count||''}" data-k="count" placeholder="خودکار"></label>
+<label>حداکثر فاصله mm<input type="number" inputmode="decimal" value="${c.max}" data-k="max"></label>
+<label class="nm">مته / تیغ<select data-k="tool">${tools.map(t=>`<option value="${t.t}"${t.t==c.tool?' selected':''}>T${t.t} · ${esc(t.name)} · Ø${t.d}</option>`).join('')}</select></label>
+<div class="r2"><button class="btn x del" data-del="${i}">✕ حذف</button></div>`;
+    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; c[k]=k==='name'?el.value:(k==='end'&&el.value===''?'':(parseFloat(el.value)||0)); if(k==='name')render(); dirty();});
+    d.querySelector('[data-del]').onclick=()=>{if(!confirm('حذف «'+c.name+'»؟'))return; conns.splice(i,1); parts.forEach(p=>{if(String(p.conn)===String(c.id))p.conn='';}); renderConns(); render(); dirty();};
+    box.appendChild(d);});
+}
+$('addC').onclick=()=>{const n=Math.max(0,...conns.map(c=>+c.id||0))+1; const t=tools.find(x=>/مته/.test(x.type))||tools[0]; conns.push({id:n,name:'اتصال '+n,d:t.d,depth:12,end:'',edge:37,count:2,max:200,tool:t.t}); renderConns(); render(); dirty();};
 $('addT').onclick=()=>{const n=Math.max(0,...tools.map(t=>t.t))+1; tools.push({t:n,name:'تیغ '+n,type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:6}); renderTools(); dirty();};
-[['opCut','cut'],['opPocket','pocket'],['opHinge','hinge'],['opPin','pin'],['opDow','dow']].forEach(([id,k])=>$(id).addEventListener('change',()=>{ops[k]=parseFloat($(id).value); dirty();}));
+[['opCut','cut'],['opPocket','pocket'],['opHinge','hinge'],['opPin','pin']].forEach(([id,k])=>$(id).addEventListener('change',()=>{ops[k]=parseFloat($(id).value); dirty();}));
 function modeUI(){const saw=$('mode').value==='saw'; document.querySelectorAll('.cnc').forEach(e=>e.style.display=saw?'none':''); document.querySelectorAll('.saw').forEach(e=>e.style.display=saw?'':'none');}
 NUMS.concat(SELS,CHKS).forEach(k=>$(k).addEventListener('change',()=>{if(k==='mode')modeUI(); dirty();}));
 $('pname').onchange=()=>{projName=$('pname').value.trim(); save();};
@@ -838,7 +875,7 @@ document.getElementById('gx').onclick=()=>{document.getElementById('guide').styl
 if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 let __bip=null; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); __bip=e; document.getElementById('instBtn').style.display='';});
 document.getElementById('instBtn').onclick=()=>{if(__bip){__bip.prompt(); __bip=null; document.getElementById('instBtn').style.display='none';}};
-function renderAll(){render(); renderStock(); renderTools(); modeUI(); updStats();}
+function renderAll(){render(); renderStock(); renderTools(); renderConns(); modeUI(); updStats();}
 load();
 renderAll();
 }
