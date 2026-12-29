@@ -334,8 +334,8 @@ function partFeatures(p,S){
     if(pu1-pu0>S.d2*1.5 && pv1-pv0>S.d2*1.5) f.pocket={u0:pu0,u1:pu1,v0:pv0,v1:pv1};
     else f.pocketSkipped=true;
   }
-  if(p.type==='door' && (p.hinge==='left'||p.hinge==='right')){
-    const n=hingeCount(p.L), v=p.hinge==='left'?S.hEdge:p.W-S.hEdge;
+  if(p.type==='door' && p.hingeOn===true && (p.hinge==='left'||p.hinge==='right')){
+    const n=Math.max(1,Math.round(+p.hingeN>0?+p.hingeN:hingeCount(p.L))), v=p.hinge==='left'?S.hEdge:p.W-S.hEdge;
     const a=S.hEnd,b=p.L-S.hEnd;
     const arr=[];
     for(let k=0;k<n;k++){const u=n===1?p.L/2:a+(b-a)*k/(n-1); arr.push({u,v,d:S.d3,depth:S.hDepth});}
@@ -649,7 +649,9 @@ function render(){
 <div class="r2">
 <label>جنس${matSel(p.mat||matOf(p),'mat')}</label>
 <label>نوع<select data-k="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${p.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
-${p.type==='door'?`<label>لولا<select data-k="hinge"><option value="none">ندارد</option><option value="right"${p.hinge==='right'?' selected':''}>راست</option><option value="left"${p.hinge==='left'?' selected':''}>چپ</option></select></label>`:''}
+${p.type==='door'?`<label class="chk"><input type="checkbox" data-k="hingeOn"${p.hingeOn===true?' checked':''}> سوراخ لولا</label>`:''}
+${p.type==='door'&&p.hingeOn===true?`<label style="max-width:110px">تعداد لولا<input type="number" inputmode="numeric" value="${p.hingeN||''}" data-k="hingeN" placeholder="خودکار ${hingeCount(p.L)}"></label>`:''}
+${p.type==='door'&&p.hingeOn===true?`<label>سمت لولا<select data-k="hinge"><option value="none">ندارد</option><option value="right"${p.hinge==='right'?' selected':''}>راست</option><option value="left"${p.hinge==='left'?' selected':''}>چپ</option></select></label>`:''}
 ${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.pocket?' checked':''}> کف‌تراشی</label>`:`<label class="chk"><input type="checkbox" data-k="pins"${p.pins?' checked':''}> طبقه‌خور</label>${p.pins?($('pinMode').value==='row'?`<label style="max-width:90px">شروع<input type="number" inputmode="decimal" value="${p.pinStartP||''}" data-k="pinStartP" placeholder="پیش‌فرض"></label><label style="max-width:90px">گام<input type="number" inputmode="decimal" value="${p.pinStepP||''}" data-k="pinStepP" placeholder="پیش‌فرض"></label><label style="max-width:90px">تعداد<input type="number" inputmode="numeric" value="${p.pinCountP||''}" data-k="pinCountP" placeholder="پیش‌فرض"></label>`:`<label style="max-width:110px">تعداد طبقه<input type="number" inputmode="numeric" value="${p.shelves||''}" data-k="shelves" placeholder="خودکار ${autoShelves(p.L,{thick:+$('thick').value||16,shelfGap:+$('shelfGap').value||300})}"></label><label style="max-width:170px">ارتفاع طبقات دلخواه<input value="${esc(p.shelfH||'')}" data-k="shelfH" placeholder="مثلاً 300,600"></label><span class="note">${shelfHeights(p,{thick:+$('thick').value||16,shelfGap:+$('shelfGap').value||300}).map(x=>Math.round(x)).join('، ')||'—'}</span>`):''}<label>اتصال کف/سقف<select data-k="conn"><option value="">ندارد</option>${conns.map(c=>`<option value="${c.id}"${String(p.conn!=null&&p.conn!==''?p.conn:(p.dowels&&conns[0]?conns[0].id:''))===String(c.id)?' selected':''}>${esc(c.name)} Ø${c.d}</option>`).join('')}</select></label>${(p.conn||p.dowels)?`<label style="max-width:150px">طبقه ثابت (ارتفاع‌ها)<input value="${esc(p.dowelMid||'')}" data-k="dowelMid" placeholder="مثلاً 360"></label>`:''}`}
 <label class="chk"><input type="checkbox" data-k="rot"${p.rot?' checked':''}> چرخش</label>
 <span class="ebx">نوار: ${['طول ۱','طول ۲','عرض ۱','عرض ۲'].map((t,j)=>`<label class="chk"><input type="checkbox" data-eb="${j}"${ebOf(p)[j]?' checked':''}> ${t}</label>`).join('')}</span>
@@ -657,10 +659,10 @@ ${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.
     d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{
       const k=el.dataset.k; let v=el.type==='checkbox'?el.checked:el.value;
       if(['L','W','qty'].includes(k)) v=parseFloat(v)||0;
-      if(['pinStartP','pinStepP','pinCountP','shelves'].includes(k)) v=v===''?'':(parseFloat(v)||'');
+      if(['pinStartP','pinStepP','pinCountP','shelves','hingeN'].includes(k)) v=v===''?'':(parseFloat(v)||'');
       if(k==='conn') p.dowels=false;
       if(k==='type'&&mats.length>1&&(p.mat===mats[0]||p.mat===mats[1])) p.mat=v==='body'?mats[0]:mats[1];
-      p[k]=v; if(k==='type'||k==='conn'||k==='pins'||k==='shelves'||k==='shelfH'||k==='L'){if(k==='type')Object.assign(p,defaults(v)); render();} dirty();
+      p[k]=v; if(k==='hingeOn'||k==='type'||k==='conn'||k==='pins'||k==='shelves'||k==='shelfH'||k==='L'){if(k==='type')Object.assign(p,defaults(v)); render();} dirty();
     });
     d.querySelectorAll('[data-eb]').forEach(el=>el.onchange=()=>{const e=ebOf(p).slice(); e[+el.dataset.eb]=el.checked?1:0; p.eb=e; dirty();});
     d.querySelector('[data-del]').onclick=()=>{parts.splice(i,1);render();dirty();};
