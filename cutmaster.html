@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1d2a36"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>کات‌مستر | بهینه‌سازی برش ورق MDF و جی‌کد CNC</title>
 <style>
 :root{--bg:#eef1f4;--card:#fff;--fg:#14202b;--mut:#5b6b78;--acc:#e8711c;--acc2:#1f7a5c;--line:#dfe4e8;--err:#c0392b;--hd:#1d2a36}
@@ -59,7 +60,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 </style>
 </head>
 <body>
-<header><h1>✂️ کات<span>‌مستر</span></h1><input id="pname" placeholder="نام پروژه / مشتری"></header>
+<header><h1>✂️ کات<span>‌مستر</span></h1><input id="pname" placeholder="نام پروژه / مشتری"><button class="btn" id="instBtn" style="display:none">⬇️ نصب برنامه</button></header>
 <div id="errbar"></div>
 <nav id="nav">
 <button data-s="parts" class="on">📋 ورود اطلاعات</button>
@@ -738,6 +739,9 @@ $('newP').onclick=()=>{if(!confirm('پروژه جدید؟ (پروژه فعلی �
 
 try{if(localStorage.getItem('cm_guide_x'))document.getElementById('guide').style.display='none';}catch(e){}
 document.getElementById('gx').onclick=()=>{document.getElementById('guide').style.display='none';try{localStorage.setItem('cm_guide_x','1');}catch(e){}};
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+let __bip=null; window.addEventListener('beforeinstallprompt',e=>{e.preventDefault(); __bip=e; document.getElementById('instBtn').style.display='';});
+document.getElementById('instBtn').onclick=()=>{if(__bip){__bip.prompt(); __bip=null; document.getElementById('instBtn').style.display='none';}};
 function renderAll(){render(); renderStock(); renderTools(); modeUI(); updStats();}
 load();
 renderAll();
