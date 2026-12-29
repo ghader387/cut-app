@@ -42,6 +42,8 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 #edBar.float .vw{display:none}
 .vw{font-size:13px;color:var(--mut)}
 #edBar.float #rotBtn{font-size:17px;padding:10px 18px}
+.dlgw{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}.dlg{background:var(--card);border-radius:14px;padding:16px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}.dlg p{margin:0 0 12px;line-height:1.8}.dlg input{width:100%;margin-bottom:12px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));background:#14202b;color:#fff;padding:10px 16px;border-radius:12px;z-index:101;font-size:14px;max-width:90vw;text-align:center}
 .guide ol{margin:0;padding-right:20px}.guide li{margin:2px 0}
 .pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:0.8fr 2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
 .pc>*{min-width:0}.pc label input:not([type=checkbox]),.pc label select{width:100%}
@@ -608,7 +610,7 @@ function applyProject(d){
   $('pname').value=projName; modeUI();
 }
 function load(){try{const d=JSON.parse(localStorage.getItem(LS)||'null'); if(!d)return false; applyProject(d); return true;}catch(e){return false;}}
-function dirty(){save(); result=null; updStats();}
+function dirty(){save(); result=null; updStats(); try{$('sheetBtns').innerHTML=''; draw(); if(typeof backFiles==='function') backFiles();}catch(e){}}
 
 /* ---- stock panels ---- */
 function renderStock(){
@@ -626,7 +628,7 @@ function renderStock(){
   $('stockHead').textContent=`ورق‌ها (${fmt(stock.reduce((a,s)=>a+(+s.qty||0),0))})`;
 }
 $('addS').onclick=()=>{const l=stock[stock.length-1]||{L:3660,W:1830,mat:mats[0]}; stock.push({name:'ورق',mat:l.mat||mats[0],L:l.L,W:l.W,qty:1}); renderStock(); dirty();};
-$('addM').onclick=()=>{const n=(prompt('نام جنس جدید (مثلاً MDF طوسی ۱۸):','')||'').trim(); if(!n||mats.includes(n))return; mats.push(n); const b=stock[0]||{L:3660,W:1830}; stock.push({name:n,mat:n,L:b.L,W:b.W,qty:10}); renderStock(); render(); dirty();};
+$('addM').onclick=async()=>{const n=((await askText('نام جنس جدید (مثلاً MDF طوسی ۱۸):',''))||'').trim(); if(!n||mats.includes(n))return; mats.push(n); const b=stock[0]||{L:3660,W:1830}; stock.push({name:n,mat:n,L:b.L,W:b.W,qty:10}); renderStock(); render(); dirty();};
 
 /* ---- parts ---- */
 function defaults(type){return type==='door'?{hinge:'right',pocket:true,eb:[1,1,1,1]}:type==='drawer'?{hinge:'none',pocket:true,eb:[1,1,1,1]}:{hinge:'none',pocket:false,eb:[1,0,0,0]};}
@@ -668,7 +670,7 @@ ${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.
   $('partsHead').textContent=`قطعات (${fmt(parts.reduce((a,p)=>a+(Math.round(p.qty)||0),0))})`;
 }
 $('addP').onclick=()=>{addPart({});render();dirty(); const l=$('plist').lastElementChild; if(l) l.scrollIntoView({block:'center'});};
-$('clearP').onclick=()=>{if(confirm('همه قطعات پاک شود؟')){parts=[];render();dirty();}};
+$('clearP').onclick=async()=>{if(await ask('همه قطعات پاک شود؟')){parts=[];result=null;render();dirty();toast('قطعات پاک شد');}};
 $('sample').onclick=()=>{
   [['S1','بدنه کناری',720,560,2,'body',{pins:true,conn:1}],['S2','کف و سقف',768,560,2,'body'],['S3','طبقه',766,540,1,'body'],['S4','پشت‌بند',768,100,2,'body'],
    ['D1','درب',716,397,2,'door'],['K1','جلوی کشو',196,796,1,'drawer']].forEach(a=>addPart(Object.assign({code:a[0],name:a[1],L:a[2],W:a[3],qty:a[4],type:a[5]},a[6]||{})));
@@ -721,7 +723,7 @@ function renderConns(){
 <label class="nm">مته / تیغ<select data-k="tool">${tools.map(t=>`<option value="${t.t}"${t.t==c.tool?' selected':''}>T${t.t} · ${esc(t.name)} · Ø${t.d}</option>`).join('')}</select></label>
 <div class="r2"><button class="btn x del" data-del="${i}">✕ حذف</button></div>`;
     d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; c[k]=k==='name'?el.value:(k==='end'&&el.value===''?'':(parseFloat(el.value)||0)); if(k==='name')render(); dirty();});
-    d.querySelector('[data-del]').onclick=()=>{if(!confirm('حذف «'+c.name+'»؟'))return; conns.splice(i,1); parts.forEach(p=>{if(String(p.conn)===String(c.id))p.conn='';}); renderConns(); render(); dirty();};
+    d.querySelector('[data-del]').onclick=async()=>{if(!await ask('حذف «'+c.name+'»؟'))return; conns.splice(i,1); parts.forEach(p=>{if(String(p.conn)===String(c.id))p.conn='';}); renderConns(); render(); dirty();};
     box.appendChild(d);});
 }
 $('addC').onclick=()=>{const n=Math.max(0,...conns.map(c=>+c.id||0))+1; const t=tools.find(x=>/مته/.test(x.type))||tools[0]; conns.push({id:n,name:'اتصال '+n,d:t.d,depth:12,end:'',edge:37,count:2,max:200,tool:t.t}); renderConns(); render(); dirty();};
@@ -733,9 +735,18 @@ $('pname').onchange=()=>{projName=$('pname').value.trim(); save();};
 
 /* ---- run / stats ---- */
 function expand(S){const items=[]; parts.forEach((p,pi)=>{const q=Math.max(0,Math.round(p.qty)); for(let k=0;k<q;k++) items.push(Object.assign({},p,{rot:p.rot&&S.rotAll,pid:pi,name:(p.name||'P')+(q>1?' #'+(k+1):'')}));}); return items;}
+/* in-page dialogs: some in-app browsers on iPhone silently block confirm/prompt/alert */
+function dlg(msg,withInput,def){return new Promise(res=>{const w=document.createElement('div'); w.className='dlgw';
+  w.innerHTML=`<div class="dlg"><p></p>${withInput?'<input>':''}<div class="row"><button class="btn" data-ok>تأیید</button>${withInput!==null?'<button class="btn o" data-no>انصراف</button>':''}</div></div>`;
+  w.querySelector('p').textContent=msg; const inp=w.querySelector('input'); if(inp) inp.value=def||'';
+  const done=v=>{w.remove(); res(v);}; w.querySelector('[data-ok]').onclick=()=>done(inp?inp.value:true); const no=w.querySelector('[data-no]'); if(no) no.onclick=()=>done(inp?null:false);
+  document.body.appendChild(w); if(inp) setTimeout(()=>inp.focus(),50);});}
+const ask=m=>dlg(m,false), askText=(m,d)=>dlg(m,true,d);
+function toast(m){const t=document.createElement('div'); t.className='toast'; t.textContent=m; document.body.appendChild(t); setTimeout(()=>t.remove(),3200);}
+window.alert=toast;
 const EDIT={on:false,sel:null,drag:null,bad:false,ghost:null};
 function run(){
-  if(result&&result.sheets.some(s=>s.manual)&&!confirm('جابجایی‌های دستی پاک و چیدمان از نو محاسبه شود؟')) return;
+  if(result&&result.sheets.some(s=>s.manual)&&!window.__runOk){ window.__runOk=true; setTimeout(()=>window.__runOk=false,6000); toast('چیدمان دستی دارید؛ برای چیدن از نو دوباره بزنید.'); return; } window.__runOk=false;
   EDIT.sel=null; if($('rotBtn')) $('rotBtn').disabled=true;
   const S=settings(); const items=expand(S); const warns=[];
   parts.forEach(p=>{
@@ -901,9 +912,9 @@ function edUp(){
   draw();
 }
 $('cv').addEventListener('pointerup',edUp); $('cv').addEventListener('pointercancel',edUp);
-function edRotate(){
+async function edRotate(){
   if(!result||!EDIT.sel) return; const sh=result.sheets[EDIT.sel.si], i=EDIT.sel.i, pl=sh.placed[i]; if(!pl) return;
-  if(!pl.it.rot&&!confirm('چرخش این قطعه به خاطر رگه بسته است. باز هم بچرخانم؟')) return;
+  if(!pl.it.rot&&!await ask('چرخش این قطعه به خاطر رگه بسته است. باز هم بچرخانم؟')) return;
   const old={x:pl.x,y:pl.y,rot:pl.rot}; pl.rot=!pl.rot;
   if(!edOk(sh,i)){ const q=edSnap(sh,i,pl.x,pl.y); pl.x=q.x; pl.y=q.y; }
   if(!edOk(sh,i)){ Object.assign(pl,old); $('editMsg').textContent='⚠️ با چرخش جا نمی‌شود؛ اول قطعه را به جای خالی ببرید.'; }
@@ -967,11 +978,11 @@ function renderArch(){
   ks.forEach(k=>{const d=document.createElement('div'); d.className='arow';
     const p=a[k].p; d.innerHTML=`<div><b>${esc(k)}</b><br><small class="note">${new Date(a[k].t).toLocaleString('fa-IR')} · ${(p.parts||[]).length} ردیف قطعه</small></div><button class="btn o">باز کردن</button><button class="btn x">✕</button>`;
     d.children[1].onclick=()=>{applyProject(p); projName=k; $('pname').value=k; renderAll(); dirty(); show('parts');};
-    d.children[2].onclick=()=>{if(!confirm('حذف «'+k+'»؟'))return; const b=getArch(); delete b[k]; localStorage.setItem(ARCH,JSON.stringify(b)); renderArch();};
+    d.children[2].onclick=async()=>{if(!await ask('حذف «'+k+'»؟'))return; const b=getArch(); delete b[k]; localStorage.setItem(ARCH,JSON.stringify(b)); renderArch();};
     box.appendChild(d);});
 }
-$('saveA').onclick=()=>{let n=($('pname').value||'').trim(); if(!n){n=prompt('نام پروژه:',''); if(!n)return; $('pname').value=n;} projName=n; const a=getArch(); a[n]={t:Date.now(),p:snapshot()}; localStorage.setItem(ARCH,JSON.stringify(a)); save(); renderArch(); alert('در بایگانی ذخیره شد');};
-$('newP').onclick=()=>{if(!confirm('پروژه جدید؟ (پروژه فعلی اگر بایگانی نشده از دست می‌رود)'))return; parts=[]; projName=''; $('pname').value=''; renderAll(); dirty();};
+$('saveA').onclick=async()=>{let n=($('pname').value||'').trim(); if(!n){n=await askText('نام پروژه:',''); if(!n)return; $('pname').value=n;} projName=n; const a=getArch(); a[n]={t:Date.now(),p:snapshot()}; localStorage.setItem(ARCH,JSON.stringify(a)); save(); renderArch(); alert('در بایگانی ذخیره شد');};
+$('newP').onclick=async()=>{if(!await ask('پروژه جدید؟ (پروژه فعلی اگر بایگانی نشده از دست می‌رود)'))return; parts=[]; projName=''; $('pname').value=''; renderAll(); dirty();};
 
 try{if(localStorage.getItem('cm_guide_x'))document.getElementById('guide').style.display='none';}catch(e){}
 document.getElementById('gx').onclick=()=>{document.getElementById('guide').style.display='none';try{localStorage.setItem('cm_guide_x','1');}catch(e){}};
