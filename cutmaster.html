@@ -721,10 +721,10 @@ $('pname').onchange=()=>{projName=$('pname').value.trim(); save();};
 
 /* ---- run / stats ---- */
 function expand(S){const items=[]; parts.forEach((p,pi)=>{const q=Math.max(0,Math.round(p.qty)); for(let k=0;k<q;k++) items.push(Object.assign({},p,{rot:p.rot&&S.rotAll,pid:pi,name:(p.name||'P')+(q>1?' #'+(k+1):'')}));}); return items;}
-const EDIT={on:false,sel:-1,drag:null,bad:false};
+const EDIT={on:false,sel:null,drag:null,bad:false,ghost:null};
 function run(){
   if(result&&result.sheets.some(s=>s.manual)&&!confirm('جابجایی‌های دستی پاک و چیدمان از نو محاسبه شود؟')) return;
-  EDIT.sel=-1; if($('rotBtn')) $('rotBtn').disabled=true;
+  EDIT.sel=null; if($('rotBtn')) $('rotBtn').disabled=true;
   const S=settings(); const items=expand(S); const warns=[];
   parts.forEach(p=>{
     if(S.mode!=='saw'&&p.pocket&&p.type!=='body'&&(p.L-2*S.inset<S.d2*1.5||p.W-2*S.inset<S.d2*1.5)) warns.push(`«${p.name}» برای کف‌تراشی با حاشیه ${S.inset} کوچک است.`);
@@ -740,8 +740,7 @@ function run(){
   const miss={}; result.unplaced.forEach(u=>{const k=`${u.name.replace(/ #\d+$/,'')} (${u.L}×${u.W})`; miss[k]=(miss[k]||0)+1;});
   Object.entries(miss).forEach(([k,n])=>warns.push(`${n} عدد ${k} جا نشد (ورق کافی یا بزرگ‌تر لازم است).`));
   $('warns').innerHTML=warns.map(w=>'⚠️ '+esc(w)).join('<br>');
-  const sb=$('sheetBtns'); sb.innerHTML='';
-  result.sheets.forEach((s,i)=>{const b=document.createElement('button'); b.className='btn o'; b.textContent=`ورق ${i+1} · ${s.mat||''} · ${fmt(s.yield.toFixed(0))}٪`; b.onclick=()=>{cur=i;EDIT.sel=-1;$('rotBtn').disabled=true;draw();}; sb.appendChild(b);});
+  sheetBtns();
   cur=Math.max(0,Math.min(cur,result.sheets.length-1));
   updStats(); draw(); backFiles();
 }
@@ -759,11 +758,8 @@ $('run').onclick=run; $('run2').onclick=()=>{run(); show('nest');};
 
 /* ---- drawing ---- */
 function clearCv(){const c=$('cv').getContext('2d'); c.clearRect(0,0,$('cv').width,$('cv').height);}
-function drawSheet(cv,sh,S,opt){
-  opt=opt||{}; const c=cv.getContext('2d');
-  const pad=24, sc=Math.min((cv.width-2*pad)/sh.L,1e9); cv.height=Math.round(sh.W*sc+2*pad+(opt.dims?16:0));
-  const X=x=>pad+x*sc, Y=y=>cv.height-pad-y*sc; cv._tf={pad,sc,H:cv.height};
-  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);
+function paintSheet(c,sh,S,opt,ox,oyTop,sc){
+  opt=opt||{}; const X=x=>ox+x*sc, Y=y=>oyTop+sh.W*sc-y*sc;
   c.fillStyle='#efe6d8';c.strokeStyle='#8a7a66';c.lineWidth=2;c.fillRect(X(0),Y(sh.W),sh.L*sc,sh.W*sc);c.strokeRect(X(0),Y(sh.W),sh.L*sc,sh.W*sc);
   (sh.offcuts||[]).forEach(o=>{c.fillStyle='rgba(46,125,50,.13)';c.strokeStyle='#2e7d32';c.setLineDash([6,4]);c.fillRect(X(o.x),Y(o.y+o.h),o.w*sc,o.h*sc);c.strokeRect(X(o.x),Y(o.y+o.h),o.w*sc,o.h*sc);c.setLineDash([]);
     const fs=Math.max(12,Math.min(26,o.w*sc/8,o.h*sc/2.5)); c.fillStyle='#2e7d32';c.font=`${fs}px Tahoma`;c.textAlign='center';c.fillText(`${o.w}×${o.h}`,X(o.x+o.w/2),Y(o.y+o.h/2)+fs/3);});
@@ -783,18 +779,39 @@ function drawSheet(cv,sh,S,opt){
     c.font=`${fs*0.8}px Tahoma`;c.fillStyle='#5b6b78';c.fillText(`${pl.it.L}×${pl.it.W}${pl.rot?' ↻':''}`,X(r.x+r.w/2),Y(r.y+r.h/2)+fs*0.95);
   });
   if(opt.sel>=0&&sh.placed[opt.sel]){const r=placedRect(sh.placed[opt.sel]);c.strokeStyle=opt.bad?'#c0392b':'#1565c0';c.lineWidth=4;c.strokeRect(X(r.x),Y(r.y+r.h),r.w*sc,r.h*sc);}
+  if(opt.ghost){const g=opt.ghost;c.fillStyle=g.ok?'rgba(21,101,192,.25)':'rgba(192,57,43,.25)';c.strokeStyle=g.ok?'#1565c0':'#c0392b';c.lineWidth=3;c.setLineDash([8,5]);c.fillRect(X(g.x),Y(g.y+g.h),g.w*sc,g.h*sc);c.strokeRect(X(g.x),Y(g.y+g.h),g.w*sc,g.h*sc);c.setLineDash([]);}
   if(S.mode==='saw'){c.strokeStyle='#c0392b';c.lineWidth=1.2;(sh.cuts||[]).forEach(k=>{c.beginPath();c.moveTo(X(k.x1),Y(k.y1));c.lineTo(X(k.x2),Y(k.y2));c.stroke();});}
   c.fillStyle='#c0392b';c.beginPath();c.arc(X(0),Y(0),5,0,7);c.fill();
-  c.fillStyle='#14202b';c.font='bold 16px Tahoma';c.textAlign='left';c.fillText(`${sh.L}×${sh.W}`,X(0),Y(sh.W)-6);
 }
+function drawSheet(cv,sh,S,opt){
+  const c=cv.getContext('2d'), pad=24, sc=(cv.width-2*pad)/sh.L; cv.height=Math.round(sh.W*sc+2*pad);
+  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height); paintSheet(c,sh,S,opt,pad,pad,sc);
+  c.fillStyle='#14202b';c.font='bold 16px Tahoma';c.textAlign='left';c.fillText(`${sh.L}×${sh.W}`,pad,pad-6);
+}
+let LAYOUT=[];
 function draw(){
-  if(!result||!result.sheets.length){clearCv(); $('plegend').innerHTML=''; return;}
-  const S=result.S, sh=result.sheets[cur];
-  drawSheet($('cv'),sh,S,{sel:EDIT.sel,bad:EDIT.bad});
-  $('plegend').innerHTML=`<b>ورق ${cur+1}</b> · <b>${esc(sh.mat||'')}</b> · ${esc(sh.name)} ${sh.L}×${sh.W} · بازدهی ${fmt(sh.yield.toFixed(1))}٪<br>`+sh.placed.map((pl,i)=>`<b>${esc(pl.it.code||i+1)}</b> ${esc(pl.it.name)} (${pl.it.L}×${pl.it.W})`).join(' · ')+(sh.offcuts.length?`<br>ضایعات: `+sh.offcuts.map(o=>`${o.w}×${o.h}`).join('، '):'');
+  const cv=$('cv');
+  if(!result||!result.sheets.length){clearCv(); $('plegend').innerHTML=''; LAYOUT=[]; return;}
+  const S=result.S, pad=24, head=34, gap=26, maxL=Math.max(...result.sheets.map(x=>x.L)), sc=(cv.width-2*pad)/maxL;
+  LAYOUT=[]; let y=pad; result.sheets.forEach((sh,i)=>{LAYOUT.push({si:i,top:y+head,h:sh.W*sc,w:sh.L*sc,sc,ox:pad}); y+=head+sh.W*sc+gap;});
+  cv.height=Math.round(y); const c=cv.getContext('2d'); c.fillStyle='#fff'; c.fillRect(0,0,cv.width,cv.height);
+  result.sheets.forEach((sh,i)=>{const L=LAYOUT[i];
+    c.fillStyle=i===cur?'#e8711c':'#14202b'; c.font='bold 20px Tahoma'; c.textAlign='right'; c.direction='rtl';
+    c.fillText(`ورق ${i+1} · ${sh.mat||''} · ${sh.L}×${sh.W} · بازدهی ${Math.round(sh.yield)}٪${sh.manual?' · دستی':''}`,L.ox+L.w,L.top-10); c.direction='ltr';
+    const sel=EDIT.sel&&EDIT.sel.si===i?EDIT.sel.i:-1, gh=EDIT.ghost&&EDIT.ghost.tsi===i?EDIT.ghost:null;
+    paintSheet(c,sh,S,{sel,bad:EDIT.bad&&sel>=0,ghost:gh},L.ox,L.top,sc);
+    if(i===cur){c.strokeStyle='#e8711c';c.lineWidth=3;c.strokeRect(L.ox-6,L.top-6,L.w+12,L.h+12);}
+  });
+  const sh=result.sheets[cur];
+  $('plegend').innerHTML=`<b>ورق انتخاب‌شده ${cur+1}</b> · <b>${esc(sh.mat||'')}</b> · ${esc(sh.name)} ${sh.L}×${sh.W}<br>`+sh.placed.map((pl,i)=>`<b>${esc(pl.it.code||i+1)}</b> ${esc(pl.it.name)} (${pl.it.L}×${pl.it.W})`).join(' · ')+(sh.offcuts&&sh.offcuts.length?`<br>ضایعات: `+sh.offcuts.map(o=>`${o.w}×${o.h}`).join('، '):'');
   document.querySelectorAll('#sheetBtns button').forEach((b,i)=>b.className=i===cur?'btn':'btn o');
   $('cncBox').style.display=S.mode==='saw'?'none':'';
   if($('gview').style.display!=='none') $('gview').textContent=gcodeSheet(sh,S,cur,result.sheets.length);
+}
+function sheetBtns(){
+  const sb=$('sheetBtns'); sb.innerHTML='';
+  result.sheets.forEach((s,i)=>{const b=document.createElement('button'); b.className='btn o'; b.textContent=`ورق ${i+1} · ${s.mat||''} · ${fmt(s.yield.toFixed(0))}٪`;
+    b.onclick=()=>{cur=i;EDIT.sel=null;$('rotBtn').disabled=true;draw(); const L=LAYOUT[i]; if(L){const cv=$('cv'),r=cv.getBoundingClientRect(),k=r.width/cv.width; window.scrollTo({top:window.scrollY+r.top+(L.top-40)*k-70,behavior:'smooth'});}}; sb.appendChild(b);});
 }
 $('addOff').onclick=()=>{
   if(!result) run(); if(!result) return; let n=0;
@@ -802,13 +819,13 @@ $('addOff').onclick=()=>{
   renderStock(); save(); alert(n? n+' تکه ضایعات به لیست ورق‌ها اضافه شد' : 'ضایعات قابل استفاده‌ای نیست');
 };
 
-/* ---- manual edit (drag / rotate) ---- */
+/* ---- manual edit (drag / rotate, also between sheets) ---- */
+function recalcSheet(sh){sh.usedArea=sh.placed.reduce((a,p)=>a+p.it.L*p.it.W,0); sh.yield=sh.usedArea/(sh.L*sh.W)*100;}
 function edOk(sh,i){
   const a=placedRect(sh.placed[i]), mg=sh.mg, sp=sh.sp;
   if(a.x<mg-0.01||a.y<mg-0.01||a.x+a.w>sh.L-mg+0.01||a.y+a.h>sh.W-mg+0.01) return false;
   return sh.placed.every((q,j)=>{ if(j===i) return true; const b=placedRect(q); return a.x>=b.x+b.w+sp-0.01||b.x>=a.x+a.w+sp-0.01||a.y>=b.y+b.h+sp-0.01||b.y>=a.y+a.h+sp-0.01; });
 }
-function edPt(e){const cv=$('cv'),r=cv.getBoundingClientRect(),k=cv.width/r.width,t=cv._tf; const px=(e.clientX-r.left)*k, py=(e.clientY-r.top)*k; return {x:(px-t.pad)/t.sc, y:(t.H-t.pad-py)/t.sc};}
 function edSnap(sh,i,nx,ny){
   const a=placedRect(sh.placed[i]), w=a.w, h=a.h, mg=sh.mg, sp=sh.sp, tol=25;
   const xs=[mg,sh.L-mg-w], ys=[mg,sh.W-mg-h];
@@ -816,35 +833,52 @@ function edSnap(sh,i,nx,ny){
   let bx=nx,by=ny,dx=tol,dy=tol; xs.forEach(v=>{if(Math.abs(v-nx)<dx){dx=Math.abs(v-nx);bx=v;}}); ys.forEach(v=>{if(Math.abs(v-ny)<dy){dy=Math.abs(v-ny);by=v;}});
   bx=Math.max(mg,Math.min(sh.L-mg-w,bx)); by=Math.max(mg,Math.min(sh.W-mg-h,by)); return {x:Math.round(bx*10)/10,y:Math.round(by*10)/10};
 }
-function edMark(sh){ if(!sh.manual){sh.manual=true;} sh.cuts=[]; sh.offcuts=[]; $('editMsg').textContent=result.S.mode==='saw'?'⚠️ چیدمان دستی؛ خطوط برش اره حذف شد، ترتیب برش را خودتان کنترل کنید.':'چیدمان دستی ذخیره شد؛ جی‌کد و DXF از همین چیدمان ساخته می‌شود.'; }
-$('editBtn').onclick=()=>{EDIT.on=!EDIT.on; $('editBtn').textContent='✋ ویرایش دستی: '+(EDIT.on?'روشن':'خاموش'); $('editBtn').className=EDIT.on?'btn':'btn o'; $('cv').style.touchAction=EDIT.on?'none':''; if(!EDIT.on){EDIT.sel=-1;$('rotBtn').disabled=true;draw();} else $('editMsg').textContent='روی قطعه بزنید و بکشید؛ برای چرخش دوبار بزنید یا دکمه چرخش.';};
+function edHit(e){const cv=$('cv'),r=cv.getBoundingClientRect(),k=cv.width/r.width; const px=(e.clientX-r.left)*k, py=(e.clientY-r.top)*k;
+  for(const L of LAYOUT){ if(py>=L.top-30&&py<=L.top+L.h+20&&px>=L.ox-20&&px<=L.ox+L.w+20) return {si:L.si,x:(px-L.ox)/L.sc,y:(L.top+L.h-py)/L.sc}; } return null;}
+function edMark(sh){ sh.manual=true; sh.cuts=[]; sh.offcuts=[]; recalcSheet(sh); $('editMsg').textContent=result.S.mode==='saw'?'⚠️ چیدمان دستی؛ خطوط برش اره حذف شد، ترتیب برش را خودتان کنترل کنید.':'چیدمان دستی ذخیره شد؛ جی‌کد و DXF از همین چیدمان ساخته می‌شود.'; }
+$('editBtn').onclick=()=>{EDIT.on=!EDIT.on; $('editBtn').textContent='✋ ویرایش دستی: '+(EDIT.on?'روشن':'خاموش'); $('editBtn').className=EDIT.on?'btn':'btn o'; $('cv').style.touchAction=EDIT.on?'none':''; if(!EDIT.on){EDIT.sel=null;$('rotBtn').disabled=true;draw();} else $('editMsg').textContent='قطعه را بکشید؛ می‌توانید آن را به ورق دیگرِ همان جنس ببرید. برای چرخش دوبار بزنید یا دکمه چرخش.';};
 $('cv').addEventListener('pointerdown',e=>{
-  if(!EDIT.on||!result||!result.sheets[cur]) return; const sh=result.sheets[cur], pt=edPt(e);
-  let hit=-1; sh.placed.forEach((pl,i)=>{const r=placedRect(pl); if(pt.x>=r.x&&pt.x<=r.x+r.w&&pt.y>=r.y&&pt.y<=r.y+r.h) hit=i;});
-  EDIT.sel=hit; $('rotBtn').disabled=hit<0; EDIT.bad=false;
-  if(hit>=0){const pl=sh.placed[hit]; EDIT.drag={i:hit,ox:pt.x-pl.x,oy:pt.y-pl.y,x0:pl.x,y0:pl.y,moved:false}; try{$('cv').setPointerCapture(e.pointerId);}catch(x){} e.preventDefault();}
+  if(!result||!LAYOUT.length) return; const h=edHit(e); if(!h) return;
+  if(cur!==h.si){cur=h.si;}
+  if(!EDIT.on){draw(); return;}
+  const sh=result.sheets[h.si]; let hit=-1; sh.placed.forEach((pl,i)=>{const r=placedRect(pl); if(h.x>=r.x&&h.x<=r.x+r.w&&h.y>=r.y&&h.y<=r.y+r.h) hit=i;});
+  EDIT.sel=hit>=0?{si:h.si,i:hit}:null; $('rotBtn').disabled=hit<0; EDIT.bad=false; EDIT.ghost=null;
+  if(hit>=0){const pl=sh.placed[hit]; EDIT.drag={si:h.si,i:hit,ox:h.x-pl.x,oy:h.y-pl.y,x0:pl.x,y0:pl.y,moved:false}; try{$('cv').setPointerCapture(e.pointerId);}catch(x){} e.preventDefault();}
   draw();
 });
 $('cv').addEventListener('pointermove',e=>{
-  const d=EDIT.drag; if(!d) return; const sh=result.sheets[cur], pt=edPt(e), pl=sh.placed[d.i];
-  const q=edSnap(sh,d.i,pt.x-d.ox,pt.y-d.oy); if(q.x!==pl.x||q.y!==pl.y){pl.x=q.x;pl.y=q.y;d.moved=true;} EDIT.bad=!edOk(sh,d.i); draw(); e.preventDefault();
+  const d=EDIT.drag; if(!d) return; e.preventDefault(); if(e.clientY<70) window.scrollBy(0,-25); else if(e.clientY>window.innerHeight-70) window.scrollBy(0,25);
+  const h=edHit(e), src=result.sheets[d.si], pl=src.placed[d.i];
+  if(!h){EDIT.ghost=null; pl.x=d.x0; pl.y=d.y0; EDIT.bad=false; draw(); return;}
+  if(h.si===d.si){ EDIT.ghost=null; const q=edSnap(src,d.i,h.x-d.ox,h.y-d.oy); if(q.x!==pl.x||q.y!==pl.y){pl.x=q.x;pl.y=q.y;d.moved=true;} EDIT.bad=!edOk(src,d.i); }
+  else { pl.x=d.x0; pl.y=d.y0; EDIT.bad=false; const tg=result.sheets[h.si]; const tmp={it:pl.it,x:h.x-d.ox,y:h.y-d.oy,rot:pl.rot}; tg.placed.push(tmp); const k=tg.placed.length-1;
+    const q=edSnap(tg,k,tmp.x,tmp.y); tmp.x=q.x; tmp.y=q.y; const okPos=edOk(tg,k); const r=placedRect(tmp); tg.placed.pop();
+    const sameMat=(tg.mat||'')===(src.mat||''); EDIT.ghost={tsi:h.si,x:r.x,y:r.y,w:r.w,h:r.h,ok:okPos&&sameMat,mat:sameMat};
+    $('editMsg').textContent=sameMat?(okPos?'رها کنید تا به ورق '+(h.si+1)+' برود.':'این‌جا جا نمی‌شود.'):'⚠️ جنس ورق مقصد فرق دارد.'; }
+  draw();
 });
 function edUp(){
-  const d=EDIT.drag; if(!d) return; EDIT.drag=null; const sh=result.sheets[cur], pl=sh.placed[d.i];
-  if(!edOk(sh,d.i)){pl.x=d.x0;pl.y=d.y0; EDIT.bad=false; $('editMsg').textContent='⚠️ این‌جا روی قطعه دیگر یا بیرون ورق است؛ برگشت داده شد.';}
-  else if(d.moved) edMark(sh);
+  const d=EDIT.drag; if(!d) return; EDIT.drag=null; const src=result.sheets[d.si], pl=src.placed[d.i], g=EDIT.ghost; EDIT.ghost=null;
+  if(g&&g.tsi!==d.si){
+    if(g.ok){ const tg=result.sheets[g.tsi]; src.placed.splice(d.i,1); pl.x=g.x; pl.y=g.y; tg.placed.push(pl); edMark(tg); edMark(src);
+      let ns=g.tsi; if(!src.placed.length){ result.sheets.splice(d.si,1); if(d.si<ns) ns--; $('editMsg').textContent='ورق '+(d.si+1)+' خالی شد و حذف شد. 👍'; }
+      cur=ns; EDIT.sel={si:ns,i:result.sheets[ns].placed.length-1}; sheetBtns(); updStats(); backFiles(); }
+    else { EDIT.sel={si:d.si,i:d.i}; }
+  } else if(!edOk(src,d.i)){pl.x=d.x0;pl.y=d.y0; EDIT.bad=false; $('editMsg').textContent='⚠️ این‌جا روی قطعه دیگر یا بیرون ورق است؛ برگشت داده شد.';}
+  else if(d.moved) edMark(src);
   draw();
 }
 $('cv').addEventListener('pointerup',edUp); $('cv').addEventListener('pointercancel',edUp);
 function edRotate(){
-  if(!result||EDIT.sel<0) return; const sh=result.sheets[cur], pl=sh.placed[EDIT.sel];
+  if(!result||!EDIT.sel) return; const sh=result.sheets[EDIT.sel.si], i=EDIT.sel.i, pl=sh.placed[i]; if(!pl) return;
   if(!pl.it.rot&&!confirm('چرخش این قطعه به خاطر رگه بسته است. باز هم بچرخانم؟')) return;
   const old={x:pl.x,y:pl.y,rot:pl.rot}; pl.rot=!pl.rot;
-  if(!edOk(sh,EDIT.sel)){ const q=edSnap(sh,EDIT.sel,pl.x,pl.y); pl.x=q.x; pl.y=q.y; }
-  if(!edOk(sh,EDIT.sel)){ Object.assign(pl,old); $('editMsg').textContent='⚠️ با چرخش جا نمی‌شود؛ اول قطعه را به جای خالی ببرید.'; }
+  if(!edOk(sh,i)){ const q=edSnap(sh,i,pl.x,pl.y); pl.x=q.x; pl.y=q.y; }
+  if(!edOk(sh,i)){ Object.assign(pl,old); $('editMsg').textContent='⚠️ با چرخش جا نمی‌شود؛ اول قطعه را به جای خالی ببرید.'; }
   else edMark(sh);
   draw();
 }
+window.__cm={get L(){return LAYOUT},get R(){return result}};
 $('rotBtn').onclick=edRotate; $('cv').addEventListener('dblclick',e=>{if(EDIT.on){e.preventDefault();edRotate();}});
 
 /* ---- files ---- */
