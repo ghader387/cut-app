@@ -42,7 +42,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 .pc .nm{grid-column:span 2}.pc .r2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
 .pc .num{position:absolute;top:-9px;right:10px;background:var(--acc);color:#fff;border-radius:999px;font-size:11px;padding:0 7px}
 .pc .del{margin-inline-start:auto}
-.pc.s{grid-template-columns:1fr 1fr 0.8fr auto}.pc.s .nm{grid-column:1/-1}
+.pc.s{grid-template-columns:1fr 1fr 0.8fr auto}.pc.s>label:nth-child(1),.pc.s>label:nth-child(2){grid-column:span 2}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .stats div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
 .stats span{font-size:12px;color:var(--mut)}.stats b{font-size:16px}
@@ -84,7 +84,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <div>
 <div class="card"><h2 id="stockHead">ورق‌ها</h2>
 <p class="note">ورق‌های انبار با تعداد موجود؛ برنامه کوچک‌ترین ورقی را که قطعه در آن جا شود اول مصرف می‌کند.</p>
-<div id="slist"></div><button class="btn o" id="addS">➕ ورق</button></div>
+<div id="slist"></div><button class="btn o" id="addS">➕ ورق</button><button class="btn o" id="addM">➕ جنس جدید (رنگ)</button></div>
 <div class="card"><h2>آمار</h2><div class="stats"></div>
 <div class="row" style="margin-top:8px"><button class="btn big" id="run2">⚡ چیدمان خودکار</button></div></div>
 </div>
@@ -548,7 +548,10 @@ const $=id=>document.getElementById(id);
 const LS='cutmaster_v1', ARCH='cutmaster_archive';
 const TYPES={body:'بدنه',door:'درب',drawer:'کشو'};
 const TTYPES=['فرز تخت','فرز کامپرشن (Up/Down)','فرز سرگرد','فرز V','مته','مته لولا (فورستنر)'];
-let parts=[], stock=[{name:'MDF 16 میل',L:3660,W:1830,qty:50}], result=null, cur=0, projName='';
+let mats=['MDF بدنه','MDF رنگی'];
+let parts=[], stock=[{name:'MDF 16 بدنه',mat:'MDF بدنه',L:3660,W:1830,qty:50},{name:'MDF 16 رنگی',mat:'MDF رنگی',L:3660,W:1830,qty:20}], result=null, cur=0, projName='';
+const matOf=p=>p.mat||(p.type==='body'?mats[0]:(mats[1]||mats[0]));
+const matSel=(cur,k)=>`<select data-k="${k}">${mats.map(m=>`<option${m===cur?' selected':''}>${esc(m)}</option>`).join('')}</select>`;
 let tools=[{t:1,name:'فرز تخت ۶ برش',type:'فرز کامپرشن (Up/Down)',d:6,rpm:18000,feed:6000,plunge:1500,step:8},
  {t:2,name:'فرز تخت ۶ کف‌تراشی',type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:5},
  {t:3,name:'مته لولا ۳۵',type:'مته لولا (فورستنر)',d:35,rpm:6000,feed:3000,plunge:1200,step:13},
@@ -580,7 +583,7 @@ function settings(){
   Object.assign(S,{t1:tc.t,d1:tc.d,s1:tc.rpm,f1:tc.feed,fz:tc.plunge,step1:tc.step||8,t2:tp.t,d2:tp.d,s2:tp.rpm,f2:tp.feed,pstep:tp.step||5,t3:th.t,d3:th.d,s3:th.rpm,f3:th.plunge});
   return S;
 }
-function snapshot(){const s={}; NUMS.concat(SELS).forEach(k=>s[k]=$(k).value); CHKS.forEach(k=>s[k]=$(k).checked); return {app:'cutmaster',v:4,name:projName,parts,stock,tools,ops,conns,s};}
+function snapshot(){const s={}; NUMS.concat(SELS).forEach(k=>s[k]=$(k).value); CHKS.forEach(k=>s[k]=$(k).checked); return {app:'cutmaster',v:5,name:projName,mats,parts,stock,tools,ops,conns,s};}
 function save(){try{localStorage.setItem(LS,JSON.stringify(snapshot()));}catch(e){}}
 function applyProject(d){
   parts=d.parts||[]; if(d.stock&&d.stock.length) stock=d.stock; if(d.tools&&d.tools.length) tools=d.tools; if(d.ops) ops=Object.assign({},ops,d.ops); projName=d.name||'';
@@ -589,6 +592,10 @@ function applyProject(d){
   if(d.conns&&d.conns.length) conns=d.conns; else { const o=d.s||{}; conns=[{id:1,name:'الیت ۸ معمولی',d:+o.dowelD||8,depth:+o.dowelDepth||12,end:'',edge:+o.dowelEdge||37,count:0,max:+o.dowelMax||200,tool:0}]; }
   conns.forEach(c=>{ if(!tools.some(x=>x.t==c.tool)) c.tool=ens(+c.d||8,'مته '+(c.d||8)).t; });
   const s=d.s||{}; if(!d.stock&&s.sheetL) stock=[{name:'ورق',L:+s.sheetL,W:+s.sheetW||1830,qty:50}];
+  if(d.mats&&d.mats.length) mats=d.mats;
+  stock.forEach(r=>{if(!r.mat) r.mat=mats[0]; if(!mats.includes(r.mat)) mats.push(r.mat);});
+  parts.forEach(p=>{if(!p.mat) p.mat=matOf(p); if(!mats.includes(p.mat)) mats.push(p.mat);});
+  mats.forEach(m=>{ if(!stock.some(r=>r.mat===m)&&parts.some(p=>p.mat===m)){ const b=stock[0]||{L:3660,W:1830}; stock.push({name:m,mat:m,L:b.L,W:b.W,qty:20}); } });
   Object.keys(s).forEach(k=>{const el=$(k); if(!el)return; if(el.type==='checkbox') el.checked=!!s[k]; else el.value=s[k];});
   $('pname').value=projName; modeUI();
 }
@@ -599,21 +606,23 @@ function dirty(){save(); result=null; updStats();}
 function renderStock(){
   const box=$('slist'); box.innerHTML='';
   stock.forEach((p,i)=>{const d=document.createElement('div'); d.className='pc s';
-    d.innerHTML=`<label class="nm">شرح<input value="${esc(p.name)}" data-k="name"></label>
+    d.innerHTML=`<label>شرح<input value="${esc(p.name)}" data-k="name"></label>
+<label>جنس${matSel(p.mat||mats[0],'mat')}</label>
 <label>طول<input type="number" inputmode="decimal" value="${p.L}" data-k="L"></label>
 <label>عرض<input type="number" inputmode="decimal" value="${p.W}" data-k="W"></label>
 <label>تعداد<input type="number" inputmode="numeric" value="${p.qty}" data-k="qty"></label>
 <button class="btn x" data-del="${i}" title="حذف">✕</button>`;
-    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; p[k]=k==='name'?el.value:(parseFloat(el.value)||0); dirty();});
+    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; p[k]=(k==='name'||k==='mat')?el.value:(parseFloat(el.value)||0); dirty();});
     d.querySelector('[data-del]').onclick=()=>{stock.splice(i,1); renderStock(); dirty();};
     box.appendChild(d);});
   $('stockHead').textContent=`ورق‌ها (${fmt(stock.reduce((a,s)=>a+(+s.qty||0),0))})`;
 }
-$('addS').onclick=()=>{const l=stock[stock.length-1]||{L:3660,W:1830}; stock.push({name:'ورق',L:l.L,W:l.W,qty:1}); renderStock(); dirty();};
+$('addS').onclick=()=>{const l=stock[stock.length-1]||{L:3660,W:1830,mat:mats[0]}; stock.push({name:'ورق',mat:l.mat||mats[0],L:l.L,W:l.W,qty:1}); renderStock(); dirty();};
+$('addM').onclick=()=>{const n=(prompt('نام جنس جدید (مثلاً MDF طوسی ۱۸):','')||'').trim(); if(!n||mats.includes(n))return; mats.push(n); const b=stock[0]||{L:3660,W:1830}; stock.push({name:n,mat:n,L:b.L,W:b.W,qty:10}); renderStock(); render(); dirty();};
 
 /* ---- parts ---- */
 function defaults(type){return type==='door'?{hinge:'right',pocket:true}:type==='drawer'?{hinge:'none',pocket:true}:{hinge:'none',pocket:false};}
-function addPart(p){const t=p.type||'body'; parts.push(Object.assign({code:'',name:'قطعه',L:600,W:400,qty:1,type:t,rot:true},defaults(t),p));}
+function addPart(p){const t=p.type||'body'; const o=Object.assign({code:'',name:'قطعه',L:600,W:400,qty:1,type:t,rot:true},defaults(t),p); if(!o.mat) o.mat=matOf(o); parts.push(o);}
 function render(){
   const box=$('plist'); box.innerHTML='';
   if(!parts.length) box.innerHTML='<p class="note">هنوز قطعه‌ای نیست. «➕ قطعه» یا «نمونه کابینت» را بزنید.</p>';
@@ -626,6 +635,7 @@ function render(){
 <label>عرض<input type="number" inputmode="decimal" value="${p.W}" data-k="W"></label>
 <label>تعداد<input type="number" inputmode="numeric" value="${p.qty}" data-k="qty"></label>
 <div class="r2">
+<label>جنس${matSel(p.mat||matOf(p),'mat')}</label>
 <label>نوع<select data-k="type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${p.type===k?' selected':''}>${v}</option>`).join('')}</select></label>
 ${p.type==='door'?`<label>لولا<select data-k="hinge"><option value="none">ندارد</option><option value="right"${p.hinge==='right'?' selected':''}>راست</option><option value="left"${p.hinge==='left'?' selected':''}>چپ</option></select></label>`:''}
 ${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.pocket?' checked':''}> کف‌تراشی</label>`:`<label class="chk"><input type="checkbox" data-k="pins"${p.pins?' checked':''}> طبقه‌خور</label>${p.pins?($('pinMode').value==='row'?`<label style="max-width:90px">شروع<input type="number" inputmode="decimal" value="${p.pinStartP||''}" data-k="pinStartP" placeholder="پیش‌فرض"></label><label style="max-width:90px">گام<input type="number" inputmode="decimal" value="${p.pinStepP||''}" data-k="pinStepP" placeholder="پیش‌فرض"></label><label style="max-width:90px">تعداد<input type="number" inputmode="numeric" value="${p.pinCountP||''}" data-k="pinCountP" placeholder="پیش‌فرض"></label>`:`<label style="max-width:110px">تعداد طبقه<input type="number" inputmode="numeric" value="${p.shelves||''}" data-k="shelves" placeholder="خودکار ${autoShelves(p.L,{thick:+$('thick').value||16,shelfGap:+$('shelfGap').value||300})}"></label><label style="max-width:170px">ارتفاع طبقات دلخواه<input value="${esc(p.shelfH||'')}" data-k="shelfH" placeholder="مثلاً 300,600"></label><span class="note">${shelfHeights(p,{thick:+$('thick').value||16,shelfGap:+$('shelfGap').value||300}).map(x=>Math.round(x)).join('، ')||'—'}</span>`):''}<label>اتصال کف/سقف<select data-k="conn"><option value="">ندارد</option>${conns.map(c=>`<option value="${c.id}"${String(p.conn!=null&&p.conn!==''?p.conn:(p.dowels&&conns[0]?conns[0].id:''))===String(c.id)?' selected':''}>${esc(c.name)} Ø${c.d}</option>`).join('')}</select></label>${(p.conn||p.dowels)?`<label style="max-width:150px">طبقه ثابت (ارتفاع‌ها)<input value="${esc(p.dowelMid||'')}" data-k="dowelMid" placeholder="مثلاً 360"></label>`:''}`}
@@ -636,6 +646,7 @@ ${p.type!=='body'?`<label class="chk"><input type="checkbox" data-k="pocket"${p.
       if(['L','W','qty'].includes(k)) v=parseFloat(v)||0;
       if(['pinStartP','pinStepP','pinCountP','shelves'].includes(k)) v=v===''?'':(parseFloat(v)||'');
       if(k==='conn') p.dowels=false;
+      if(k==='type'&&mats.length>1&&(p.mat===mats[0]||p.mat===mats[1])) p.mat=v==='body'?mats[0]:mats[1];
       p[k]=v; if(k==='type'||k==='conn'||k==='pins'||k==='shelves'||k==='shelfH'||k==='L'){if(k==='type')Object.assign(p,defaults(v)); render();} dirty();
     });
     d.querySelector('[data-del]').onclick=()=>{parts.splice(i,1);render();dirty();};
@@ -720,12 +731,17 @@ function run(){
   });
   if(S.mode!=='saw'&&S.gap<S.d1) warns.push(`فاصله بین قطعات (${S.gap}) از قطر تیغ برش (${S.d1}) کمتر است؛ مسیر برش‌ها روی هم می‌افتد.`);
   if(!items.length){result=null; $('warns').innerHTML=''; $('sheetBtns').innerHTML=''; clearCv(); updStats(); return;}
-  result=packSheets(items,S,stock); result.S=S; result.items=items;
+  result={sheets:[],unplaced:[]};
+  const used=[...new Set(items.map(it=>it.mat||mats[0]))].sort((a,b)=>mats.indexOf(a)-mats.indexOf(b));
+  used.forEach(m=>{ const its=items.filter(it=>(it.mat||mats[0])===m), st=stock.filter(r=>(r.mat||mats[0])===m);
+    if(!st.length){ warns.push(`برای جنس «${m}» ورقی در لیست ورق‌ها نیست.`); result.unplaced.push(...its); return; }
+    const r=packSheets(its,S,st); r.sheets.forEach(sh=>{sh.mat=m; result.sheets.push(sh);}); result.unplaced.push(...r.unplaced); });
+  result.S=S; result.items=items;
   const miss={}; result.unplaced.forEach(u=>{const k=`${u.name.replace(/ #\d+$/,'')} (${u.L}×${u.W})`; miss[k]=(miss[k]||0)+1;});
   Object.entries(miss).forEach(([k,n])=>warns.push(`${n} عدد ${k} جا نشد (ورق کافی یا بزرگ‌تر لازم است).`));
   $('warns').innerHTML=warns.map(w=>'⚠️ '+esc(w)).join('<br>');
   const sb=$('sheetBtns'); sb.innerHTML='';
-  result.sheets.forEach((s,i)=>{const b=document.createElement('button'); b.className='btn o'; b.textContent=`ورق ${i+1} · ${fmt(s.yield.toFixed(0))}٪`; b.onclick=()=>{cur=i;EDIT.sel=-1;$('rotBtn').disabled=true;draw();}; sb.appendChild(b);});
+  result.sheets.forEach((s,i)=>{const b=document.createElement('button'); b.className='btn o'; b.textContent=`ورق ${i+1} · ${s.mat||''} · ${fmt(s.yield.toFixed(0))}٪`; b.onclick=()=>{cur=i;EDIT.sel=-1;$('rotBtn').disabled=true;draw();}; sb.appendChild(b);});
   cur=Math.max(0,Math.min(cur,result.sheets.length-1));
   updStats(); draw(); backFiles();
 }
@@ -734,7 +750,7 @@ function updStats(){
   const r=result; const used=r?tot-r.unplaced.length:0, sh=r?r.sheets.length:0, area=r?r.sheets.reduce((a,s)=>a+s.usedArea,0):0, sa=r?r.sheets.reduce((a,s)=>a+s.L*s.W,0):0;
   const off=r?r.sheets.reduce((a,s)=>a+s.offcuts.length,0):0;
   const cutLen=r&&S.mode==='saw'?r.sheets.reduce((a,s)=>a+s.cuts.reduce((b,c)=>b+Math.hypot(c.x2-c.x1,c.y2-c.y1),0),0):0;
-  const rows=[['قطعات در لیست',fmt(tot)],['قطعات چیده‌شده',r?fmt(used):'—'],['ورق مصرفی',r?fmt(sh):'—'],['مساحت قطعات',r?fmt((area/1e6).toFixed(2))+' م²':'—'],['بازدهی میانگین',r&&sa?fmt((area/sa*100).toFixed(1))+'٪':'—'],['ضایعات قابل استفاده',r?fmt(off)+' تکه':'—']];
+  const rows=[['قطعات در لیست',fmt(tot)],['قطعات چیده‌شده',r?fmt(used):'—'],['ورق مصرفی',r?fmt(sh)+(r.sheets.some(x=>x.mat)&&new Set(r.sheets.map(x=>x.mat)).size>1?' ('+[...new Set(r.sheets.map(x=>x.mat))].map(m=>m+' '+fmt(r.sheets.filter(x=>x.mat===m).length)).join('، ')+')':''):'—'],['مساحت قطعات',r?fmt((area/1e6).toFixed(2))+' م²':'—'],['بازدهی میانگین',r&&sa?fmt((area/sa*100).toFixed(1))+'٪':'—'],['ضایعات قابل استفاده',r?fmt(off)+' تکه':'—']];
   if(S.mode==='saw'&&r) rows.push(['طول کل برش اره',fmt((cutLen/1000).toFixed(1))+' متر']);
   const html=rows.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
   document.querySelectorAll('.stats').forEach(e=>e.innerHTML=html);
@@ -775,14 +791,14 @@ function draw(){
   if(!result||!result.sheets.length){clearCv(); $('plegend').innerHTML=''; return;}
   const S=result.S, sh=result.sheets[cur];
   drawSheet($('cv'),sh,S,{sel:EDIT.sel,bad:EDIT.bad});
-  $('plegend').innerHTML=`<b>ورق ${cur+1}</b> · ${esc(sh.name)} ${sh.L}×${sh.W} · بازدهی ${fmt(sh.yield.toFixed(1))}٪<br>`+sh.placed.map((pl,i)=>`<b>${esc(pl.it.code||i+1)}</b> ${esc(pl.it.name)} (${pl.it.L}×${pl.it.W})`).join(' · ')+(sh.offcuts.length?`<br>ضایعات: `+sh.offcuts.map(o=>`${o.w}×${o.h}`).join('، '):'');
+  $('plegend').innerHTML=`<b>ورق ${cur+1}</b> · <b>${esc(sh.mat||'')}</b> · ${esc(sh.name)} ${sh.L}×${sh.W} · بازدهی ${fmt(sh.yield.toFixed(1))}٪<br>`+sh.placed.map((pl,i)=>`<b>${esc(pl.it.code||i+1)}</b> ${esc(pl.it.name)} (${pl.it.L}×${pl.it.W})`).join(' · ')+(sh.offcuts.length?`<br>ضایعات: `+sh.offcuts.map(o=>`${o.w}×${o.h}`).join('، '):'');
   document.querySelectorAll('#sheetBtns button').forEach((b,i)=>b.className=i===cur?'btn':'btn o');
   $('cncBox').style.display=S.mode==='saw'?'none':'';
   if($('gview').style.display!=='none') $('gview').textContent=gcodeSheet(sh,S,cur,result.sheets.length);
 }
 $('addOff').onclick=()=>{
   if(!result) run(); if(!result) return; let n=0;
-  result.sheets.forEach(sh=>sh.offcuts.forEach(o=>{const L=Math.max(o.w,o.h),W=Math.min(o.w,o.h); const ex=stock.find(s=>s.L===L&&s.W===W&&/ضایعات/.test(s.name)); if(ex) ex.qty++; else stock.push({name:'ضایعات '+(sh.name||''),L,W,qty:1}); n++;}));
+  result.sheets.forEach(sh=>sh.offcuts.forEach(o=>{const L=Math.max(o.w,o.h),W=Math.min(o.w,o.h); const ex=stock.find(s=>s.L===L&&s.W===W&&/ضایعات/.test(s.name)&&(s.mat||mats[0])===(sh.mat||mats[0])); if(ex) ex.qty++; else stock.push({name:'ضایعات '+(sh.mat||sh.name||''),mat:sh.mat||mats[0],L,W,qty:1}); n++;}));
   renderStock(); save(); alert(n? n+' تکه ضایعات به لیست ورق‌ها اضافه شد' : 'ضایعات قابل استفاده‌ای نیست');
 };
 
@@ -833,7 +849,7 @@ $('rotBtn').onclick=edRotate; $('cv').addEventListener('dblclick',e=>{if(EDIT.on
 
 /* ---- files ---- */
 function dlText(txt,name){const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt.replace(/\r?\n/g,'\r\n')],{type:'text/plain'})); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);}
-function download(i){const S=result.S; dlText(gcodeSheet(result.sheets[i],S,i,result.sheets.length),`${fileBase()}-sheet${i+1}.${S.ext}`);}
+function download(i){const S=result.S; dlText(gcodeSheet(result.sheets[i],S,i,result.sheets.length),`${fileBase()}-sheet${i+1}-m${Math.max(0,mats.indexOf(result.sheets[i].mat))+1}.${S.ext}`);}
 function fileBase(){return (projName||'cutmaster').replace(/[\\/:*?"<>|\s]+/g,'-');}
 $('dl').onclick=()=>{if(!result)run(); if(result&&result.sheets.length) download(cur);};
 $('dlAll').onclick=()=>{if(!result)run(); if(!result)return; result.sheets.forEach((s,i)=>setTimeout(()=>download(i),i*800));};
@@ -863,7 +879,7 @@ function buildReport(){
   let h=`<div class="rhead"><h2>${esc(projName||'پروژه بدون نام')}</h2><div class="note">${now} · ${S.mode==='saw'?'پانل‌بر (گیوتین، ضخامت اره '+S.kerf+')':'CNC (فاصله '+S.gap+')'} · ضخامت ورق ${S.thick}</div></div><div class="stats"></div>`;
   result.sheets.forEach((sh,i)=>{
     const cv=document.createElement('canvas'); cv.width=1600; drawSheet(cv,sh,S);
-    h+=`<div class="rsheet"><h3>ورق ${i+1} از ${result.sheets.length} — ${esc(sh.name)} ${sh.L}×${sh.W} — بازدهی ${fmt(sh.yield.toFixed(1))}٪</h3><img src="${cv.toDataURL('image/png')}" alt="">
+    h+=`<div class="rsheet"><h3>ورق ${i+1} از ${result.sheets.length} — ${esc(sh.mat||'')} — ${esc(sh.name)} ${sh.L}×${sh.W} — بازدهی ${fmt(sh.yield.toFixed(1))}٪</h3><img src="${cv.toDataURL('image/png')}" alt="">
 <table><tr><th>کد/#</th><th>نام</th><th>طول</th><th>عرض</th><th>چرخش</th></tr>${sh.placed.map((pl,k)=>`<tr><td>${esc(pl.it.code||k+1)}</td><td>${esc(pl.it.name)}</td><td>${pl.it.L}</td><td>${pl.it.W}</td><td>${pl.rot?'↻':''}</td></tr>`).join('')}</table>
 ${sh.offcuts.length?`<p class="note">ضایعات قابل استفاده: ${sh.offcuts.map(o=>o.w+'×'+o.h).join('، ')}</p>`:''}</div>`;
   });
