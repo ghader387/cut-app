@@ -20,10 +20,10 @@ section{display:none}section.on{display:block}
 .card h2{font-size:15.5px;margin:0 0 8px;color:var(--acc);display:flex;align-items:center;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
 label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mut)}
-input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-top:2px;min-width:0}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 8px;margin-top:2px;min-width:0}
 input[type=checkbox]{width:18px;height:18px;margin:0}
 .chk{flex-direction:row;align-items:center;gap:6px;color:var(--fg);font-size:13.5px}
-.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;margin:3px}
+.btn{touch-action:manipulation;-webkit-tap-highlight-color:rgba(0,0,0,.1);border:0;background:var(--acc);color:#fff;border-radius:10px;padding:8px 14px;font:inherit;cursor:pointer;margin:3px}
 .btn.g{background:var(--acc2)}.btn.o{background:transparent;color:var(--fg);border:1px solid var(--line)}.btn.x{background:transparent;color:var(--err);padding:4px 8px;margin:0}
 .btn.big{font-size:16px;padding:10px 20px}
 .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -33,6 +33,9 @@ canvas{width:100%;background:#fff;border:1px solid var(--line);border-radius:10p
 pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px;max-height:260px;overflow:auto;direction:ltr;text-align:left;font-size:11.5px}
 .sheets{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
 .note{font-size:12.5px;color:var(--mut)}
+.fin{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}label.btn{position:relative}
+#errbar{display:none;background:#c0392b;color:#fff;padding:8px 12px;font-size:13px;direction:ltr;text-align:left}
+.guide ol{margin:0;padding-right:20px}.guide li{margin:2px 0}
 .pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:0.8fr 2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
 .pc>*{min-width:0}.pc label input:not([type=checkbox]),.pc label select{width:100%}
 .pc .nm{grid-column:span 2}.pc .r2{display:flex;gap:10px;align-items:center;flex-wrap:wrap;grid-column:1/-1}
@@ -57,6 +60,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 </head>
 <body>
 <header><h1>✂️ کات<span>‌مستر</span></h1><input id="pname" placeholder="نام پروژه / مشتری"></header>
+<div id="errbar"></div>
 <nav id="nav">
 <button data-s="parts" class="on">📋 ورود اطلاعات</button>
 <button data-s="nest">🗂️ چیدمان</button>
@@ -68,6 +72,13 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <main>
 
 <section id="s-parts" class="on">
+<div class="card guide" id="guide"><h2>راهنمای سریع <button class="btn x" id="gx" style="margin-inline-start:auto">✕</button></h2>
+<ol>
+<li>در «ورق‌ها» اندازه ورق انبار را بنویسید: طول، عرض و تعداد (مثلاً ۳۶۶۰ × ۱۸۳۰، ۲۰ عدد).</li>
+<li>در «قطعات» برای هر قطعه طول و عرض به <b>میلی‌متر</b> و تعداد را بنویسید (مثلاً بدنه ۷۲۰ × ۵۶۰، ۲ عدد). با «➕ قطعه» ردیف جدید بسازید؛ برای درب نوع را «درب» بگذارید.</li>
+<li>دکمه «⚡ چیدمان خودکار» را بزنید تا نقشه برش، آمار و ضایعات بیاید؛ از «گزارش» چاپ/PDF بگیرید.</li>
+<li>برای پانل‌بر در «تنظیمات و تیغ» دستگاه را «پانل‌بر» کنید؛ برای CNC جی‌کد در صفحه «چیدمان» است.</li>
+</ol></div>
 <div class="cols">
 <div>
 <div class="card"><h2 id="stockHead">ورق‌ها</h2>
@@ -167,15 +178,15 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <section id="s-io">
 <div class="card"><h2>پروژه</h2>
 <button class="btn g" id="expJ">⬇️ خروجی پروژه (json)</button>
-<label class="btn o" style="display:inline-block">📂 ورود پروژه<input type="file" id="impJ" accept=".json,application/json" hidden></label>
+<label class="btn o" style="display:inline-block">📂 ورود پروژه<input type="file" id="impJ" accept=".json,application/json" class="fin"></label>
 <button class="btn o" id="expCsv">⬇️ لیست قطعات (CSV اکسل)</button></div>
 <div class="card"><h2>خروجی DXF (نسخه 2000) برای آرت‌کم</h2>
 <p class="note">همه ورق‌ها در یک فایل، هر ورق زیر قبلی. لایه‌ها: SHEET، PART، CUT_OUTLINE (مسیر با جبران شعاع)، POCKET، HINGE_DRILL، HINGE_BACK، OFFCUT، SAW_CUT، LABEL. واحد میلی‌متر.</p>
 <button class="btn g" id="expD">⬇️ خروجی DXF 2000</button></div>
 <div class="card"><h2>ورود DXF</h2>
 <p class="note">شکل‌های بسته به‌عنوان قطعه (مستطیل محیطی) وارد لیست می‌شوند؛ شکل‌های داخلی نادیده گرفته می‌شوند. فایل کورل را با File ← Export به DXF ببرید.</p>
-<label class="btn o" style="display:inline-block">📂 فایل DXF<input type="file" id="impD" accept=".dxf" hidden></label>
-<label class="btn o" style="display:inline-block">📂 فایل CDR<input type="file" id="impC" accept=".cdr" hidden></label>
+<label class="btn o" style="display:inline-block">📂 فایل DXF<input type="file" id="impD" accept=".dxf" class="fin"></label>
+<label class="btn o" style="display:inline-block">📂 فایل CDR<input type="file" id="impC" accept=".cdr" class="fin"></label>
 <div id="impMsg" class="note"></div></div>
 </section>
 
@@ -459,6 +470,8 @@ if(typeof module!=='undefined'){module.exports={packSheets,gcodeSheet,gcodeDoorB
 <script>
 /* ===== UI ===== */
 if(typeof document!=='undefined'){
+window.addEventListener('error',e=>{const b=document.getElementById('errbar'); if(b){b.style.display='block'; b.textContent='Error: '+(e.message||e)+' @'+(e.lineno||'');}});
+try{localStorage.setItem('__t','1');localStorage.removeItem('__t');}catch(e){window.__noLS=true;}
 const $=id=>document.getElementById(id);
 const LS='cutmaster_v1', ARCH='cutmaster_archive';
 const TYPES={body:'بدنه',door:'درب',drawer:'کشو'};
@@ -492,7 +505,7 @@ function settings(){
   return S;
 }
 function snapshot(){const s={}; NUMS.concat(SELS).forEach(k=>s[k]=$(k).value); CHKS.forEach(k=>s[k]=$(k).checked); return {app:'cutmaster',v:3,name:projName,parts,stock,tools,ops,s};}
-function save(){localStorage.setItem(LS,JSON.stringify(snapshot()));}
+function save(){try{localStorage.setItem(LS,JSON.stringify(snapshot()));}catch(e){}}
 function applyProject(d){
   parts=d.parts||[]; if(d.stock&&d.stock.length) stock=d.stock; if(d.tools&&d.tools.length) tools=d.tools; if(d.ops) ops=d.ops; projName=d.name||'';
   const s=d.s||{}; if(!d.stock&&s.sheetL) stock=[{name:'ورق',L:+s.sheetL,W:+s.sheetW||1830,qty:50}];
@@ -723,6 +736,8 @@ function renderArch(){
 $('saveA').onclick=()=>{let n=($('pname').value||'').trim(); if(!n){n=prompt('نام پروژه:',''); if(!n)return; $('pname').value=n;} projName=n; const a=getArch(); a[n]={t:Date.now(),p:snapshot()}; localStorage.setItem(ARCH,JSON.stringify(a)); save(); renderArch(); alert('در بایگانی ذخیره شد');};
 $('newP').onclick=()=>{if(!confirm('پروژه جدید؟ (پروژه فعلی اگر بایگانی نشده از دست می‌رود)'))return; parts=[]; projName=''; $('pname').value=''; renderAll(); dirty();};
 
+try{if(localStorage.getItem('cm_guide_x'))document.getElementById('guide').style.display='none';}catch(e){}
+document.getElementById('gx').onclick=()=>{document.getElementById('guide').style.display='none';try{localStorage.setItem('cm_guide_x','1');}catch(e){}};
 function renderAll(){render(); renderStock(); renderTools(); modeUI(); updStats();}
 load();
 renderAll();
