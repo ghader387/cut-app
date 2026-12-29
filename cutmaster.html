@@ -44,6 +44,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 #edBar.float #rotBtn{font-size:17px;padding:10px 18px}
 .dlgw{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}.dlg{background:var(--card);border-radius:14px;padding:16px;max-width:420px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.3)}.dlg p{margin:0 0 12px;line-height:1.8}.dlg input{width:100%;margin-bottom:12px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(14px + env(safe-area-inset-top));background:#14202b;color:#fff;padding:10px 16px;border-radius:12px;z-index:101;font-size:14px;max-width:90vw;text-align:center}
+.drow{display:grid;grid-template-columns:30px 68px 62px 56px 1fr 34px;gap:5px;align-items:center;margin:5px 0}.drow input,.drow select{padding:7px 5px;min-width:0}.drow.dh{font-size:12px;color:var(--mut);margin-top:10px}.drow .btn.x{padding:4px}
 .guide ol{margin:0;padding-right:20px}.guide li{margin:2px 0}
 .pc{border:1px solid var(--line);border-radius:12px;padding:8px;margin-bottom:8px;display:grid;grid-template-columns:0.8fr 2fr 1fr 1fr 0.8fr;gap:6px;align-items:end;position:relative}
 .pc>*{min-width:0}.pc label input:not([type=checkbox]),.pc label select{width:100%}
@@ -175,7 +176,10 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 </div></div>
 
 <div class="card cnc"><h2>کادربندی روی درب</h2><p class="note">خط‌هایی که دور درب و کشو زده می‌شود؛ قبل از کف‌تراشی برش نهایی. «مرجع» یعنی فاصله از لبه بیرونی درب یا از لبه کف‌تراشی (عدد منفی = بیرون کف‌تراشی). فاصله کف‌تراشی را بالا تنظیم کنید یا روی هر درب جدا.</p>
-<div id="dlist"></div><button class="btn o" id="addDec">➕ خط کادر</button></div>
+<div class="pc" style="border-style:dashed"><label class="nm">افزودن سریع چند کادر (فاصله از لبه درب، با ویرگول)<input id="qdOff" placeholder="مثلاً 30,60,61,62" inputmode="decimal"></label>
+<label>عمق mm<input type="number" id="qdDepth" value="2" inputmode="decimal"></label><label class="nm">تیغ<select id="qdTool"></select></label>
+<div class="r2"><button class="btn" id="qdAdd">➕ افزودن این کادرها</button></div></div>
+<div id="dlist"></div><button class="btn o" id="addDec">➕ یک خط کادر</button></div>
 
 <div class="card"><h2>سوراخ لولا</h2><div class="grid">
 <label>فاصله مرکز از لبه درب mm<input type="number" id="hEdge" value="22.5" step="0.5"></label>
@@ -757,19 +761,21 @@ function renderConns(){
 }
 function renderDecor(){
   const box=$('dlist'); if(!box) return; box.innerHTML='';
-  (decor||[]).forEach((c,i)=>{const d=document.createElement('div'); d.className='pc';
-    d.innerHTML=`<span class="num">${i+1}</span>
-<label class="nm">نام<input value="${esc(c.name)}" data-k="name"></label>
-<label>مرجع<select data-k="ref"><option value="edge"${c.ref!=='pocket'?' selected':''}>از لبه درب</option><option value="pocket"${c.ref==='pocket'?' selected':''}>از لبه کف‌تراشی</option></select></label>
-<label>فاصله mm<input type="number" inputmode="decimal" value="${c.off}" data-k="off"></label>
-<label>عمق mm<input type="number" inputmode="decimal" value="${c.depth}" data-k="depth"></label>
-<label class="nm">تیغ<select data-k="tool">${tools.map(t=>`<option value="${t.t}"${t.t==c.tool?' selected':''}>T${t.t} · ${esc(t.name)} · Ø${t.d}</option>`).join('')}</select></label>
-<label class="chk"><input type="checkbox" data-k="on"${c.on?' checked':''}> فعال</label>
-<div class="r2"><button class="btn x del" data-del="${i}">✕ حذف</button></div>`;
-    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; c[k]=k==='on'?el.checked:(k==='name'||k==='ref')?el.value:(parseFloat(el.value)||0); dirty();});
-    d.querySelector('[data-del]').onclick=async()=>{if(!await ask('حذف «'+c.name+'»؟'))return; decor.splice(i,1); renderDecor(); dirty();};
+  const qt=$('qdTool'); if(qt){const v=tools.find(t=>/وی|V/i.test(t.type)); qt.innerHTML=tools.map(t=>`<option value="${t.t}"${v&&t.t==v.t?' selected':''}>T${t.t} · ${esc(t.name)} · Ø${t.d}</option>`).join('');}
+  box.innerHTML='<div class="drow dh"><span>فعال</span><span>فاصله</span><span>مرجع</span><span>عمق</span><span>تیغ</span><span></span></div>';
+  (decor||[]).forEach((c,i)=>{const d=document.createElement('div'); d.className='drow';
+    d.innerHTML=`<input type="checkbox" data-k="on"${c.on?' checked':''}>
+<input type="number" inputmode="decimal" value="${c.off}" data-k="off" title="${esc(c.name)}">
+<select data-k="ref"><option value="edge"${c.ref!=='pocket'?' selected':''}>لبه</option><option value="pocket"${c.ref==='pocket'?' selected':''}>کف</option></select>
+<input type="number" inputmode="decimal" value="${c.depth}" data-k="depth">
+<select data-k="tool">${tools.map(t=>`<option value="${t.t}"${t.t==c.tool?' selected':''}>${esc(t.name)} (T${t.t})</option>`).join('')}</select>
+<button class="btn x" data-del="${i}">✕</button>`;
+    d.querySelectorAll('[data-k]').forEach(el=>el.onchange=()=>{const k=el.dataset.k; c[k]=k==='on'?el.checked:(k==='ref')?el.value:(parseFloat(el.value)||0); if(k==='off'&&/^(کادر|خط)/.test(c.name)) c.name='کادر '+c[k]; dirty();});
+    d.querySelector('[data-del]').onclick=()=>{decor.splice(i,1); renderDecor(); dirty();};
     box.appendChild(d);});
 }
+$('qdAdd').onclick=()=>{const a=String($('qdOff').value).split(/[,،\s]+/).map(Number).filter(x=>x>=0&&!isNaN(x)&&String(x)!==''); if(!a.length){toast('فاصله‌ها را بنویسید، مثل 30,60,61,62');return;}
+  const dp=parseFloat($('qdDepth').value)||2, T=+$('qdTool').value; decor=decor||[]; a.forEach(o=>decor.push({name:'کادر '+o,ref:'edge',off:o,depth:dp,tool:T,on:true})); decor.sort((x,y)=>(x.ref==='pocket')-(y.ref==='pocket')||x.off-y.off); $('qdOff').value=''; renderDecor(); dirty(); toast(a.length+' کادر اضافه شد');};
 $('addDec').onclick=()=>{const v=tools.find(t=>/وی|V/i.test(t.type))||tools[0]; (decor=decor||[]).push({name:'خط '+(decor.length+1),ref:'edge',off:30,depth:2,tool:v.t,on:true}); renderDecor(); dirty();};
 $('addC').onclick=()=>{const n=Math.max(0,...conns.map(c=>+c.id||0))+1; const t=tools.find(x=>/مته/.test(x.type))||tools[0]; conns.push({id:n,name:'اتصال '+n,d:t.d,depth:12,end:'',edge:37,count:2,max:200,tool:t.t}); renderConns(); render(); dirty();};
 $('addT').onclick=()=>{const n=Math.max(0,...tools.map(t=>t.t))+1; tools.push({t:n,name:'تیغ '+n,type:'فرز تخت',d:6,rpm:18000,feed:5000,plunge:1500,step:6}); renderTools(); dirty();};
