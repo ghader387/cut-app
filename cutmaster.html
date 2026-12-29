@@ -108,7 +108,7 @@ pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding
 <div id="warns" class="warn"></div>
 <div class="sheets" id="sheetBtns"></div>
 <div class="legend"><span><i style="background:#f6d7b8"></i>قطعه</span><span><i style="background:rgba(46,125,50,.25);border:1px dashed #2e7d32"></i>ضایعات قابل استفاده</span><span class="saw"><i style="background:#c0392b;height:3px"></i>خط برش اره</span><span class="cnc"><i style="background:#9fc9e8"></i>کف‌تراشی</span><span class="cnc"><i style="background:#c0392b"></i>سوراخ لولا</span><span class="cnc"><i style="border:1px dashed #c0392b"></i>لولا پشت درب</span><span class="cnc"><i style="background:#6a1b9a;border-radius:50%"></i>طبقه‌خور</span><span class="cnc"><i style="background:#1565c0;border-radius:50%"></i>الیت</span></div>
-<div class="row"><button class="btn o" id="editBtn">✋ ویرایش دستی: خاموش</button><button class="btn o" id="rotBtn" disabled>↻ چرخش قطعه</button><span class="note" id="editMsg"></span></div>
+<div class="row"><button class="btn o" id="editBtn">✋ ویرایش دستی: خاموش</button><button class="btn o" id="rotBtn" disabled>↻ چرخش قطعه</button><label class="chk"><input type="checkbox" id="autoRot" checked> چرخش خودکار هنگام جابجایی</label><span class="note" id="editMsg"></span></div>
 <canvas id="cv" width="1600" height="800"></canvas>
 <div id="plegend" class="note"></div>
 </div>
@@ -841,6 +841,15 @@ function edSnap(sh,i,nx,ny){
   let bx=nx,by=ny,dx=tol,dy=tol; xs.forEach(v=>{if(Math.abs(v-nx)<dx){dx=Math.abs(v-nx);bx=v;}}); ys.forEach(v=>{if(Math.abs(v-ny)<dy){dy=Math.abs(v-ny);by=v;}});
   bx=Math.max(mg,Math.min(sh.L-mg-w,bx)); by=Math.max(mg,Math.min(sh.W-mg-h,by)); return {x:Math.round(bx*10)/10,y:Math.round(by*10)/10};
 }
+/* nearest valid spot (snap candidates) within reach; returns {x,y} or null */
+function edFit(sh,i,nx,ny,reach){
+  const pl=sh.placed[i], a=placedRect(pl), w=a.w, h=a.h, mg=sh.mg, sp=sh.sp;
+  const xs=[nx,mg,sh.L-mg-w], ys=[ny,mg,sh.W-mg-h];
+  sh.placed.forEach((q,j)=>{if(j===i)return; const b=placedRect(q); xs.push(b.x+b.w+sp,b.x-w-sp,b.x,b.x+b.w-w); ys.push(b.y+b.h+sp,b.y-h-sp,b.y,b.y+b.h-h);});
+  let best=null,bd=reach*reach; const ox=pl.x,oy=pl.y;
+  for(const x of xs) for(const y of ys){ const d=(x-nx)*(x-nx)+(y-ny)*(y-ny); if(d>bd) continue; pl.x=Math.round(x*10)/10; pl.y=Math.round(y*10)/10; if(edOk(sh,i)){bd=d;best={x:pl.x,y:pl.y};} }
+  pl.x=ox; pl.y=oy; return best;
+}
 function edHit(e){const cv=$('cv'),r=cv.getBoundingClientRect(),k=cv.width/r.width; const px=(e.clientX-r.left)*k, py=(e.clientY-r.top)*k;
   for(const L of LAYOUT){ if(py>=L.top-30&&py<=L.top+L.h+20&&px>=L.ox-20&&px<=L.ox+L.w+20) return {si:L.si,x:(px-L.ox)/L.sc,y:(L.top+L.h-py)/L.sc}; } return null;}
 function edMark(sh){ sh.manual=true; sh.cuts=[]; sh.offcuts=[]; recalcSheet(sh); $('editMsg').textContent=result.S.mode==='saw'?'⚠️ چیدمان دستی؛ خطوط برش اره حذف شد، ترتیب برش را خودتان کنترل کنید.':'چیدمان دستی ذخیره شد؛ جی‌کد و DXF از همین چیدمان ساخته می‌شود.'; }
@@ -851,28 +860,33 @@ $('cv').addEventListener('pointerdown',e=>{
   if(!EDIT.on){draw(); return;}
   const sh=result.sheets[h.si]; let hit=-1; sh.placed.forEach((pl,i)=>{const r=placedRect(pl); if(h.x>=r.x&&h.x<=r.x+r.w&&h.y>=r.y&&h.y<=r.y+r.h) hit=i;});
   EDIT.sel=hit>=0?{si:h.si,i:hit}:null; $('rotBtn').disabled=hit<0; EDIT.bad=false; EDIT.ghost=null;
-  if(hit>=0){const pl=sh.placed[hit]; EDIT.drag={si:h.si,i:hit,ox:h.x-pl.x,oy:h.y-pl.y,x0:pl.x,y0:pl.y,moved:false}; try{$('cv').setPointerCapture(e.pointerId);}catch(x){} e.preventDefault();}
+  if(hit>=0){const pl=sh.placed[hit]; {const a=placedRect(pl); EDIT.drag={si:h.si,i:hit,ox:h.x-pl.x,oy:h.y-pl.y,fx:(h.x-pl.x)/a.w,fy:(h.y-pl.y)/a.h,x0:pl.x,y0:pl.y,rot0:pl.rot,moved:false};} try{$('cv').setPointerCapture(e.pointerId);}catch(x){} e.preventDefault();}
   draw();
 });
 $('cv').addEventListener('pointermove',e=>{
   const d=EDIT.drag; if(!d) return; e.preventDefault(); if(e.clientY<70) window.scrollBy(0,-25); else if(e.clientY>window.innerHeight-70) window.scrollBy(0,25);
   const h=edHit(e), src=result.sheets[d.si], pl=src.placed[d.i];
-  if(!h){EDIT.ghost=null; pl.x=d.x0; pl.y=d.y0; EDIT.bad=false; draw(); return;}
-  if(h.si===d.si){ EDIT.ghost=null; const q=edSnap(src,d.i,h.x-d.ox,h.y-d.oy); if(q.x!==pl.x||q.y!==pl.y){pl.x=q.x;pl.y=q.y;d.moved=true;} EDIT.bad=!edOk(src,d.i); }
-  else { pl.x=d.x0; pl.y=d.y0; EDIT.bad=false; const tg=result.sheets[h.si]; const tmp={it:pl.it,x:h.x-d.ox,y:h.y-d.oy,rot:pl.rot}; tg.placed.push(tmp); const k=tg.placed.length-1;
-    const q=edSnap(tg,k,tmp.x,tmp.y); tmp.x=q.x; tmp.y=q.y; const okPos=edOk(tg,k); const r=placedRect(tmp); tg.placed.pop();
-    const sameMat=(tg.mat||'')===(src.mat||''); EDIT.ghost={tsi:h.si,x:r.x,y:r.y,w:r.w,h:r.h,ok:okPos&&sameMat,mat:sameMat};
+  if(!h){EDIT.ghost=null; pl.x=d.x0; pl.y=d.y0; pl.rot=d.rot0; EDIT.bad=false; draw(); return;}
+  if(h.si===d.si){ EDIT.ghost=null; const r0=d.rot0; pl.rot=r0; let q=edSnap(src,d.i,h.x-d.ox,h.y-d.oy); pl.x=q.x; pl.y=q.y; let ok=edOk(src,d.i);
+    if(!ok&&pl.it.rot&&$('autoRot').checked){ const ox=pl.x,oy=pl.y; pl.rot=!r0; const a=placedRect(pl); const f=edFit(src,d.i,h.x-d.fx*a.w,h.y-d.fy*a.h,250); if(f){pl.x=f.x;pl.y=f.y;ok=true;} else {pl.rot=r0; pl.x=ox; pl.y=oy;} }
+    if(pl.x!==d.x0||pl.y!==d.y0||pl.rot!==r0) d.moved=true; EDIT.bad=!ok; }
+  else { pl.x=d.x0; pl.y=d.y0; pl.rot=d.rot0; EDIT.bad=false; const tg=result.sheets[h.si]; const tmp={it:pl.it,x:h.x-d.ox,y:h.y-d.oy,rot:d.rot0}; tg.placed.push(tmp); const k=tg.placed.length-1;
+    let q=edSnap(tg,k,tmp.x,tmp.y); tmp.x=q.x; tmp.y=q.y; let okPos=edOk(tg,k);
+    if(!okPos){ const f0=edFit(tg,k,h.x-d.ox,h.y-d.oy,150); if(f0){tmp.x=f0.x;tmp.y=f0.y;okPos=true;} }
+    if(!okPos&&pl.it.rot&&$('autoRot').checked){ tmp.rot=!d.rot0; const a=placedRect(tmp); const f=edFit(tg,k,h.x-d.fx*a.w,h.y-d.fy*a.h,250); if(f){tmp.x=f.x;tmp.y=f.y;okPos=true;} else tmp.rot=d.rot0; }
+    const r=placedRect(tmp); tg.placed.pop();
+    const sameMat=(tg.mat||'')===(src.mat||''); EDIT.ghost={tsi:h.si,x:r.x,y:r.y,w:r.w,h:r.h,rot:tmp.rot,ok:okPos&&sameMat,mat:sameMat};
     $('editMsg').textContent=sameMat?(okPos?'رها کنید تا به ورق '+(h.si+1)+' برود.':'این‌جا جا نمی‌شود.'):'⚠️ جنس ورق مقصد فرق دارد.'; }
   draw();
 });
 function edUp(){
   const d=EDIT.drag; if(!d) return; EDIT.drag=null; const src=result.sheets[d.si], pl=src.placed[d.i], g=EDIT.ghost; EDIT.ghost=null;
   if(g&&g.tsi!==d.si){
-    if(g.ok){ const tg=result.sheets[g.tsi]; src.placed.splice(d.i,1); pl.x=g.x; pl.y=g.y; tg.placed.push(pl); edMark(tg); edMark(src);
+    if(g.ok){ const tg=result.sheets[g.tsi]; src.placed.splice(d.i,1); pl.x=g.x; pl.y=g.y; pl.rot=g.rot; tg.placed.push(pl); edMark(tg); edMark(src);
       let ns=g.tsi; if(!src.placed.length){ result.sheets.splice(d.si,1); if(d.si<ns) ns--; $('editMsg').textContent='ورق '+(d.si+1)+' خالی شد و حذف شد. 👍'; }
       cur=ns; EDIT.sel={si:ns,i:result.sheets[ns].placed.length-1}; sheetBtns(); updStats(); backFiles(); }
     else { EDIT.sel={si:d.si,i:d.i}; }
-  } else if(!edOk(src,d.i)){pl.x=d.x0;pl.y=d.y0; EDIT.bad=false; $('editMsg').textContent='⚠️ این‌جا روی قطعه دیگر یا بیرون ورق است؛ برگشت داده شد.';}
+  } else if(!edOk(src,d.i)){pl.x=d.x0;pl.y=d.y0;pl.rot=d.rot0; EDIT.bad=false; $('editMsg').textContent='⚠️ این‌جا روی قطعه دیگر یا بیرون ورق است؛ برگشت داده شد.';}
   else if(d.moved) edMark(src);
   draw();
 }
